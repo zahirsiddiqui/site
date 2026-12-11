@@ -765,24 +765,67 @@ html[data-theme="dark"] .pop::after,html:not([data-theme="light"]) .pop::after{c
 @media (prefers-reduced-motion: reduce){
   .word,.hero .badge,.apps .maker::before,.apps .maker::after{animation:none !important}}
 </style>
+<style id="round3">
+/* A. directional 3D entrances */
+@supports (animation-timeline: view()){
+  .what ol>li,.apps .app,.tiles>div,.faq details{
+    animation:mpInFromBottom linear both;animation-timeline:view();animation-range:entry 2% entry 62%}
+  .what ol>li:nth-child(odd),.apps .app:nth-child(odd){animation-name:mpInFromLeft}
+  .what ol>li:nth-child(even),.apps .app:nth-child(even){animation-name:mpInFromRight}
+  .tiles>div:nth-child(odd){animation-name:mpInFromTop}
+  .tiles>div:nth-child(even){animation-name:mpInFromBottom}
+  section>header,.faq>h2{animation:mpInFromTop linear both;animation-timeline:view();animation-range:entry 0% entry 50%}
+}
+@keyframes mpInFromLeft{from{opacity:0;transform:translate3d(-42px,10px,-90px) rotateY(14deg) rotateX(3deg)}to{opacity:1;transform:none}}
+@keyframes mpInFromRight{from{opacity:0;transform:translate3d(42px,10px,-90px) rotateY(-14deg) rotateX(3deg)}to{opacity:1;transform:none}}
+@keyframes mpInFromTop{from{opacity:0;transform:translate3d(0,-34px,-70px) rotateX(9deg)}to{opacity:1;transform:none}}
+@keyframes mpInFromBottom{from{opacity:0;transform:translate3d(0,34px,-70px) rotateX(-8deg)}to{opacity:1;transform:none}}
+.what ol>li,.apps .app,.tiles>div{transform-style:preserve-3d;will-change:transform}
+
+/* B. premium blue purchase treatment on the paid card */
+.apps .app.paid{
+  background:
+    radial-gradient(120% 130% at 8% 0%,rgba(72,120,255,.30),transparent 58%),
+    radial-gradient(90% 110% at 100% 100%,rgba(46,84,220,.34),transparent 62%),
+    linear-gradient(160deg,rgba(16,28,66,.94),rgba(10,16,38,.96)) !important;
+  border:1px solid rgba(120,160,255,.42) !important;
+  box-shadow:inset 0 0 0 1px rgba(90,130,255,.18),0 26px 70px -34px rgba(40,80,220,.75),0 0 90px -40px rgba(70,120,255,.55) !important;
+  overflow:hidden}
+.apps .app.paid::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 30%,rgba(150,185,255,.22) 46%,transparent 62%);
+  background-size:260% 100%;animation:mpBlueSheen 7.5s linear infinite}
+@keyframes mpBlueSheen{0%{background-position:120% 0}100%{background-position:-60% 0}}
+.apps .app.paid .amt{color:#cfe0ff !important}
+.apps .app.paid .app-name{color:#eaf1ff !important;text-shadow:0 0 26px rgba(120,165,255,.55),0 0 70px rgba(70,120,255,.35) !important}
+.apps .app.paid .btn{background:linear-gradient(135deg,#4d7dff,#2b52d8) !important;color:#fff !important;
+  box-shadow:0 14px 40px -16px rgba(60,110,255,.9) !important;border-color:rgba(160,190,255,.5) !important}
+html[data-theme="light"] .apps .app.paid{
+  background:radial-gradient(120% 130% at 8% 0%,rgba(72,120,255,.22),transparent 58%),
+    radial-gradient(90% 110% at 100% 100%,rgba(46,84,220,.2),transparent 62%),
+    linear-gradient(160deg,#eaf1ff,#dbe6ff) !important;border-color:rgba(60,100,220,.34) !important}
+html[data-theme="light"] .apps .app.paid .app-name{color:#152a63 !important;text-shadow:0 0 24px rgba(90,130,255,.35) !important}
+html[data-theme="light"] .apps .app.paid .amt{color:#1d3a8f !important}
+
+/* C. a more distinctive handset */
+.phone-body{box-shadow:0 0 0 1.5px rgba(255,255,255,.18),0 0 0 9px rgba(255,255,255,.045),0 0 60px -8px rgba(233,152,84,.42),0 0 130px -30px rgba(122,75,214,.55),0 46px 100px -46px rgba(0,0,0,.92) !important;
+  animation:mpPhoneGlow 7s ease-in-out infinite}
+@keyframes mpPhoneGlow{
+  0%,100%{box-shadow:0 0 0 1.5px rgba(255,255,255,.18),0 0 0 9px rgba(255,255,255,.045),0 0 60px -8px rgba(233,152,84,.42),0 0 130px -30px rgba(122,75,214,.55),0 46px 100px -46px rgba(0,0,0,.92)}
+  50%{box-shadow:0 0 0 1.5px rgba(255,255,255,.26),0 0 0 10px rgba(255,255,255,.06),0 0 78px -6px rgba(233,152,84,.55),0 0 160px -28px rgba(122,75,214,.7),0 46px 100px -46px rgba(0,0,0,.92)}}
+
+/* D. the mark gets a live treatment */
+.brandmark svg,.footmark svg{filter:drop-shadow(0 0 10px rgba(233,152,84,.45));animation:markBreath 9s ease-in-out infinite,mpLogoSpin 26s linear infinite}
+@keyframes mpLogoSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion: reduce){
+  .what ol>li,.apps .app,.tiles>div,.faq details,section>header,.faq>h2,.phone-body,
+  .brandmark svg,.footmark svg,.apps .app.paid::before{animation:none !important}}
+</style>
 </head>
 <body>
 <div class="page">
 <header class="nav">
-  <a class="brand" href="#top"><span class="brandmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="40" height="40" fill="none">
-  <defs>
-    <linearGradient id="amberGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffd9a8"/>
-      <stop offset="1" stop-color="#d98f52"/>
-    </linearGradient>
-  </defs>
-  <g>
-    <circle cx="128" cy="128" r="76" fill="none" stroke="#e9a96c" stroke-width="40"
-      stroke-linecap="round" stroke-dasharray="422.6 54.9"
-      transform="rotate(-28 128 128)"/>
-    <circle cx="128" cy="128" r="26" fill="currentColor"/>
-  </g>
-</svg>
+  <a class="brand" href="#top"><span class="brandmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="40" height="40" fill="none" aria-hidden="true"><defs><linearGradient id="zsG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset=".52" stop-color="#e99854"/><stop offset="1" stop-color="#8a5bd6"/></linearGradient></defs><rect x="22" y="22" width="212" height="212" rx="64" stroke="url(#zsG)" stroke-width="11"/><path d="M92 90h72l-72 76h72" stroke="url(#zsG)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><circle cx="190" cy="72" r="13" fill="#ffd9a8"/></svg>
 </span><svg class="wordmark " viewBox="0 0 270 58" height="58" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><g transform="translate(0 48)"><path d="M26.85 -31.89V-31.53L7.17 -1.07L6.52 -1.76H23.03L27.16 -8.72L27.97 -8.57L26.40 1.16H26.02L23.15 0.00H2.35V-0.35L21.98 -30.85L23.86 -30.14H6.72L2.24 -22.86L1.50 -23.04L3.27 -33.30H3.65L6.70 -31.89Z M43.32 -13.96 43.63 -12.68Q40.64 -11.86 38.76 -11.07Q36.89 -10.29 35.88 -9.49Q34.86 -8.70 34.48 -7.81Q34.09 -6.93 34.09 -5.86Q34.09 -4.08 35.14 -3.17Q36.18 -2.25 37.68 -2.25Q38.89 -2.25 39.84 -2.78Q40.78 -3.32 41.34 -4.27Q41.89 -5.22 41.89 -6.47V-15.93Q41.89 -17.96 40.88 -19.06Q39.86 -20.17 37.70 -20.17Q36.78 -20.17 35.76 -19.98Q34.73 -19.78 33.99 -19.41L35.19 -20.39Q35.12 -19.64 34.98 -18.86Q34.84 -18.08 34.65 -17.45Q34.45 -16.83 34.17 -16.50Q33.84 -16.12 33.26 -15.93Q32.68 -15.73 32.08 -15.73Q31.30 -15.73 30.85 -16.07Q30.39 -16.40 30.39 -17.01Q30.39 -17.86 31.21 -18.73Q32.02 -19.61 33.34 -20.35Q34.66 -21.10 36.22 -21.55Q37.78 -22.01 39.29 -22.01Q41.60 -22.01 43.01 -21.32Q44.42 -20.63 45.06 -19.35Q45.70 -18.07 45.70 -16.29V-4.16Q45.70 -3.42 45.92 -2.95Q46.15 -2.49 46.57 -2.26Q46.99 -2.04 47.56 -2.04Q48.22 -2.04 48.92 -2.27Q49.61 -2.50 50.32 -2.97V-2.14Q48.98 -0.59 47.80 -0.07Q46.61 0.44 45.47 0.44Q44.23 0.44 43.44 -0.12Q42.66 -0.67 42.28 -1.72Q41.91 -2.76 41.88 -4.20L41.98 -4.31Q41.63 -2.93 40.78 -1.85Q39.94 -0.77 38.75 -0.16Q37.55 0.46 36.16 0.46Q33.57 0.46 31.86 -0.95Q30.15 -2.35 30.15 -5.02Q30.15 -6.43 30.67 -7.54Q31.19 -8.65 32.59 -9.65Q33.99 -10.64 36.59 -11.68Q39.18 -12.71 43.32 -13.96Z M63.71 -0.73 67.14 -1.62V-14.53Q67.14 -15.92 66.61 -16.90Q66.07 -17.87 65.00 -18.38Q63.93 -18.89 62.30 -18.89Q60.49 -18.89 58.89 -18.30Q57.29 -17.72 56.44 -16.99L55.85 -17.60Q57.37 -18.92 58.58 -19.80Q59.79 -20.68 60.83 -21.18Q61.87 -21.68 62.88 -21.90Q63.89 -22.11 65.01 -22.11Q68.11 -22.11 69.53 -20.31Q70.95 -18.52 70.95 -14.63V-1.62L74.36 -0.73V0.00H63.71ZM60.26 0.00H49.64V-0.73L53.02 -1.62V-29.17Q52.73 -29.42 52.21 -29.72Q51.70 -30.02 50.99 -30.38Q50.27 -30.74 49.38 -31.13V-31.56L56.68 -33.41H56.95L56.84 -24.20V-1.62L60.26 -0.73Z M80.01 -27.41Q78.67 -27.41 77.86 -28.31Q77.06 -29.20 77.06 -30.39Q77.06 -31.57 77.86 -32.42Q78.67 -33.26 80.01 -33.26Q81.34 -33.26 82.13 -32.42Q82.91 -31.57 82.91 -30.39Q82.91 -29.20 82.13 -28.31Q81.34 -27.41 80.01 -27.41ZM82.28 -22.24 82.21 -18.12V-1.62L85.63 -0.73V0.00H75.01V-0.73L78.40 -1.62V-17.81Q78.15 -18.02 77.63 -18.35Q77.10 -18.68 76.44 -19.05Q75.77 -19.42 75.06 -19.74V-20.30L82.03 -22.24Z M100.60 -22.01Q101.69 -22.01 102.25 -21.44Q102.82 -20.88 102.82 -19.92Q102.82 -18.79 102.11 -18.10Q101.40 -17.41 100.24 -17.41Q99.73 -17.41 99.22 -17.57Q98.71 -17.73 98.14 -17.88Q97.57 -18.03 96.88 -18.03Q96.28 -18.03 95.66 -17.84Q95.04 -17.64 94.44 -17.29Q93.85 -16.94 93.30 -16.47L93.06 -17.38Q94.61 -18.81 95.77 -19.71Q96.93 -20.62 97.80 -21.12Q98.67 -21.62 99.35 -21.81Q100.02 -22.01 100.60 -22.01ZM93.66 -17.89V-1.62L97.32 -0.73V0.00H86.46V-0.73L89.84 -1.62V-17.67Q89.54 -17.92 89.09 -18.19Q88.64 -18.45 87.99 -18.79Q87.35 -19.12 86.50 -19.53V-20.02L93.26 -22.24H93.54Z M132.31 -30.40 129.19 -31.17 131.81 -33.18H132.20L133.59 -22.79L132.82 -22.65L128.75 -29.95L129.79 -28.62Q128.48 -29.67 126.95 -30.26Q125.41 -30.86 123.68 -30.86Q120.69 -30.86 119.16 -29.44Q117.64 -28.02 117.64 -25.67Q117.64 -24.09 118.30 -23.02Q118.96 -21.94 120.11 -21.21Q121.25 -20.47 122.71 -19.92Q124.17 -19.37 125.75 -18.80Q127.34 -18.24 128.91 -17.54Q130.47 -16.84 131.76 -15.80Q133.05 -14.76 133.83 -13.18Q134.61 -11.60 134.61 -9.26Q134.61 -6.27 133.11 -4.09Q131.61 -1.91 129.05 -0.72Q126.48 0.47 123.25 0.47Q120.97 0.47 119.20 0.15Q117.43 -0.17 115.53 -0.96L113.54 -9.32H114.53L120.17 -0.69L116.51 -3.10Q118.36 -2.05 119.83 -1.50Q121.31 -0.96 122.98 -0.96Q125.62 -0.96 127.49 -1.72Q129.37 -2.47 130.37 -3.95Q131.37 -5.43 131.37 -7.59Q131.37 -9.51 130.56 -10.77Q129.74 -12.03 128.40 -12.86Q127.06 -13.69 125.46 -14.29Q123.87 -14.89 122.30 -15.49Q120.74 -16.09 119.36 -16.77Q117.98 -17.46 116.93 -18.39Q115.88 -19.32 115.28 -20.64Q114.68 -21.96 114.68 -23.81Q114.68 -26.45 115.91 -28.36Q117.14 -30.27 119.41 -31.32Q121.68 -32.37 124.76 -32.37Q126.88 -32.37 128.68 -31.89Q130.47 -31.42 132.31 -30.40Z M142.01 -27.41Q140.68 -27.41 139.87 -28.31Q139.06 -29.20 139.06 -30.39Q139.06 -31.57 139.87 -32.42Q140.68 -33.26 142.01 -33.26Q143.35 -33.26 144.13 -32.42Q144.92 -31.57 144.92 -30.39Q144.92 -29.20 144.13 -28.31Q143.35 -27.41 142.01 -27.41ZM144.29 -22.24 144.22 -18.12V-1.62L147.64 -0.73V0.00H137.02V-0.73L140.41 -1.62V-17.81Q140.16 -18.02 139.63 -18.35Q139.11 -18.68 138.45 -19.05Q137.78 -19.42 137.07 -19.74V-20.30L144.04 -22.24Z M165.61 -15.79Q165.61 -17.88 164.10 -19.25Q162.58 -20.62 160.06 -20.62Q157.90 -20.62 156.39 -19.50Q154.87 -18.39 154.09 -16.29Q153.31 -14.20 153.31 -11.23Q153.31 -8.30 154.12 -6.33Q154.93 -4.35 156.46 -3.36Q157.99 -2.37 160.18 -2.37Q162.04 -2.37 163.69 -2.99Q165.33 -3.60 166.87 -5.03L167.05 -4.00Q165.50 -2.68 164.31 -1.81Q163.11 -0.94 162.12 -0.44Q161.12 0.05 160.24 0.26Q159.35 0.46 158.46 0.46Q155.52 0.46 153.42 -0.83Q151.32 -2.11 150.21 -4.41Q149.10 -6.72 149.10 -9.74Q149.10 -12.66 149.99 -14.95Q150.88 -17.24 152.48 -18.84Q154.07 -20.43 156.20 -21.27Q158.33 -22.11 160.80 -22.11Q162.04 -22.11 163.26 -21.92Q164.49 -21.73 165.72 -21.33Q166.94 -20.93 168.14 -20.29L165.61 -19.32V-29.48Q165.33 -29.71 164.79 -30.01Q164.24 -30.30 163.58 -30.62Q162.91 -30.94 162.25 -31.23V-31.64L169.44 -33.41H169.69L169.42 -29.77V-2.75Q169.63 -2.60 170.03 -2.40Q170.44 -2.20 170.92 -1.98Q171.41 -1.77 171.88 -1.59Q172.35 -1.41 172.72 -1.32V-0.72L166.04 0.49H165.76L165.61 -2.87Z M190.54 -15.79Q190.54 -17.88 189.03 -19.25Q187.52 -20.62 184.99 -20.62Q182.84 -20.62 181.32 -19.50Q179.81 -18.39 179.02 -16.29Q178.24 -14.20 178.24 -11.23Q178.24 -8.30 179.05 -6.33Q179.86 -4.35 181.39 -3.36Q182.92 -2.37 185.11 -2.37Q186.97 -2.37 188.62 -2.99Q190.26 -3.60 191.81 -5.03L191.98 -4.00Q190.44 -2.68 189.24 -1.81Q188.04 -0.94 187.05 -0.44Q186.05 0.05 185.17 0.26Q184.28 0.46 183.40 0.46Q180.45 0.46 178.35 -0.83Q176.26 -2.11 175.14 -4.41Q174.03 -6.72 174.03 -9.74Q174.03 -12.66 174.92 -14.95Q175.81 -17.24 177.41 -18.84Q179.01 -20.43 181.13 -21.27Q183.26 -22.11 185.73 -22.11Q186.97 -22.11 188.19 -21.92Q189.42 -21.73 190.65 -21.33Q191.88 -20.93 193.07 -20.29L190.54 -19.32V-29.48Q190.26 -29.71 189.72 -30.01Q189.18 -30.30 188.51 -30.62Q187.85 -30.94 187.18 -31.23V-31.64L194.37 -33.41H194.62L194.35 -29.77V-2.75Q194.56 -2.60 194.96 -2.40Q195.37 -2.20 195.85 -1.98Q196.34 -1.77 196.81 -1.59Q197.29 -1.41 197.65 -1.32V-0.72L190.98 0.49H190.70L190.54 -2.87Z M203.38 -27.41Q202.04 -27.41 201.23 -28.31Q200.43 -29.20 200.43 -30.39Q200.43 -31.57 201.23 -32.42Q202.04 -33.26 203.38 -33.26Q204.72 -33.26 205.50 -32.42Q206.28 -31.57 206.28 -30.39Q206.28 -29.20 205.50 -28.31Q204.72 -27.41 203.38 -27.41ZM205.65 -22.24 205.59 -18.12V-1.62L209.01 -0.73V0.00H198.39V-0.73L201.77 -1.62V-17.81Q201.52 -18.02 201.00 -18.35Q200.48 -18.68 199.81 -19.05Q199.14 -19.42 198.43 -19.74V-20.30L205.40 -22.24Z M214.67 -11.23Q214.67 -8.30 215.48 -6.33Q216.29 -4.35 217.82 -3.36Q219.36 -2.37 221.54 -2.37Q223.54 -2.37 225.22 -2.96Q226.91 -3.56 228.35 -4.92L228.53 -3.89Q227.18 -2.68 225.99 -1.85Q224.80 -1.01 223.74 -0.51Q222.69 -0.00 221.71 0.23Q220.74 0.46 219.83 0.46Q216.88 0.46 214.79 -0.83Q212.69 -2.11 211.57 -4.41Q210.46 -6.72 210.46 -9.74Q210.46 -13.56 211.98 -16.34Q213.50 -19.11 216.18 -20.61Q218.85 -22.11 222.29 -22.11Q223.47 -22.11 224.67 -21.92Q225.86 -21.73 227.09 -21.33Q228.31 -20.93 229.50 -20.29L226.87 -20.00L230.96 -22.06L231.50 -21.83L230.78 -16.98V9.33L234.17 10.22V10.95H223.15V10.22L226.97 9.33V-15.79Q226.97 -17.87 225.40 -19.24Q223.83 -20.62 221.31 -20.62Q219.21 -20.62 217.72 -19.50Q216.24 -18.39 215.45 -16.29Q214.67 -14.20 214.67 -11.23Z M240.82 -6.88Q240.82 -5.40 241.28 -4.48Q241.74 -3.55 242.76 -3.11Q243.78 -2.67 245.48 -2.67Q247.17 -2.67 248.71 -3.24Q250.26 -3.81 251.08 -4.60L251.70 -3.92Q250.20 -2.63 249.04 -1.78Q247.88 -0.93 246.89 -0.43Q245.90 0.06 244.94 0.26Q243.98 0.46 242.89 0.46Q239.83 0.46 238.42 -1.33Q237.00 -3.12 237.00 -6.84V-19.60L233.31 -20.64V-21.54L241.03 -21.91L240.82 -19.62ZM250.55 0.49 250.38 -3.79V-19.60L246.68 -20.64V-21.54L254.43 -21.91L254.20 -19.62V-2.75Q254.41 -2.60 254.81 -2.40Q255.22 -2.20 255.70 -1.98Q256.19 -1.77 256.66 -1.59Q257.14 -1.41 257.50 -1.32V-0.72L250.83 0.49Z M263.32 -27.41Q261.98 -27.41 261.17 -28.31Q260.37 -29.20 260.37 -30.39Q260.37 -31.57 261.17 -32.42Q261.98 -33.26 263.32 -33.26Q264.65 -33.26 265.44 -32.42Q266.22 -31.57 266.22 -30.39Q266.22 -29.20 265.44 -28.31Q264.65 -27.41 263.32 -27.41ZM265.59 -22.24 265.52 -18.12V-1.62L268.94 -0.73V0.00H258.32V-0.73L261.71 -1.62V-17.81Q261.46 -18.02 260.94 -18.35Q260.41 -18.68 259.75 -19.05Q259.08 -19.42 258.37 -19.74V-20.30L265.34 -22.24Z" fill="currentColor"/></g></svg></a>
   <nav><a href="#free">Free build</a><a href="#apps">Price</a><a href="#about">About</a></nav>
   <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
@@ -941,20 +984,7 @@ html[data-theme="dark"] .pop::after,html:not([data-theme="light"]) .pop::after{c
           <span class="phone-punch" aria-hidden="true"></span>
           <div class="scr logo" style="--i:0">
             <span class="logo-halo" aria-hidden="true"></span>
-            <span class="logo-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="40" height="40" fill="none">
-  <defs>
-    <linearGradient id="amberGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffd9a8"/>
-      <stop offset="1" stop-color="#d98f52"/>
-    </linearGradient>
-  </defs>
-  <g>
-    <circle cx="128" cy="128" r="76" fill="none" stroke="#e9a96c" stroke-width="40"
-      stroke-linecap="round" stroke-dasharray="422.6 54.9"
-      transform="rotate(-28 128 128)"/>
-    <circle cx="128" cy="128" r="26" fill="currentColor"/>
-  </g>
-</svg>
+            <span class="logo-mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="40" height="40" fill="none" aria-hidden="true"><defs><linearGradient id="zsG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset=".52" stop-color="#e99854"/><stop offset="1" stop-color="#8a5bd6"/></linearGradient></defs><rect x="22" y="22" width="212" height="212" rx="64" stroke="url(#zsG)" stroke-width="11"/><path d="M92 90h72l-72 76h72" stroke="url(#zsG)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><circle cx="190" cy="72" r="13" fill="#ffd9a8"/></svg>
 </span>
             <span class="logo-word">Maria</span>
           </div>
