@@ -39,11 +39,18 @@ export async function onRequestPost({ request, env }) {
     return new Response(bytes, { headers: { 'content-type': 'audio/wav', 'cache-control': 'private, max-age=86400' } });
   }
 
+  /* Speak Hindi as Hindi, not Devanagari read in an English accent. */
+  const devanagari = /[\u0900-\u097F]/.test(text);
+  const languageCode = devanagari ? 'hi-IN' : 'en-IN';
+
   const payload = JSON.stringify({
     contents: [{ role: 'user', parts: [{ text }] }],
     generationConfig: {
       responseModalities: ['AUDIO'],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } },
+      speechConfig: {
+        languageCode,
+        voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } },
+      },
     },
   });
 

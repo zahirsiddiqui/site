@@ -113,28 +113,53 @@
       } catch (e) { if (done) done(); }
     }
 
-    function speak(text, done) {
-      var finished = false;
-      function finish() { if (!finished) { finished = true; if (done) done(); } }
-      stopSpeech();
-      fetch('/api/tts', {
+    function splitSentences(text) {
+      var parts = String(text).replace(/\s+/g, ' ').match(/[^.!?\u0964]+[.!?\u0964]*/g) || [String(text)];
+      var out = [], buf = '';
+      for (var i = 0; i < parts.length; i++) {
+        buf += parts[i];
+        if (buf.trim().length > 70) { out.push(buf.trim()); buf = ''; }
+      }
+      if (buf.trim()) out.push(buf.trim());
+      return out.length ? out : [String(text)];
+    }
+
+    function clipFor(sentence) {
+      return fetch('/api/tts', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ text: text })
-      })
-        .then(function (r) { if (!r.ok) throw new Error('tts ' + r.status); return r.blob(); })
-        .then(function (blob) {
+        body: JSON.stringify({ text: sentence })
+      }).then(function (r) { if (!r.ok) throw new Error('tts ' + r.status); return r.blob(); });
+    }
+
+    /* Speak the first sentence as soon as it is ready, then play the rest back to
+       back while the next clip is already being fetched. */
+    function speak(text, done) {
+      stopSpeech();
+      var list = splitSentences(text);
+      var i = 0, finished = false, started = false;
+      function finish() { if (!finished) { finished = true; if (done) done(); } }
+      var pending = clipFor(list[0]);
+      function playNext() {
+        if (i >= list.length) return finish();
+        var current = pending;
+        i++;
+        pending = i < list.length ? clipFor(list[i]) : null;
+        current.then(function (blob) {
           if (playerUrl) { try { URL.revokeObjectURL(playerUrl); } catch (e) {} }
           playerUrl = URL.createObjectURL(blob);
           player.src = playerUrl;
-          player.onended = finish;
-          player.onerror = function () { browserVoice(text, finish); };
+          player.onended = playNext;
+          player.onerror = function () { browserVoice(list.slice(i - 1).join(' '), finish); };
+          if (!started) { started = true; if (window.__timing) window.__timing.audio = Date.now(); }
           var pr = player.play();
-          if (pr && pr.catch) pr.catch(function () { browserVoice(text, finish); });
-          setTimeout(finish, 20000);
-        })
-        .catch(function () { browserVoice(text, finish); });
+          if (pr && pr.catch) pr.catch(function () { browserVoice(list.slice(i - 1).join(' '), finish); });
+        }).catch(function () { browserVoice(text, finish); });
+      }
+      playNext();
+      setTimeout(finish, 45000);
+    }
     }
 
     function add(kind, text) {
@@ -193,6 +218,7 @@
         .then(function (res) {
           if (res.status === 200 && res.d && res.d.ok) {
             pending.textContent = res.d.reply;
+            if (window.__timing && !window.__timing.reply) window.__timing.reply = Date.now();
             history.push({ role: 'assistant', text: res.d.reply });
             if (fromVoice) { setState('Answering…', 'speaking'); speak(res.d.reply, function () { setState('Tap to speak', 'idle'); }); }
           } else if (res.status === 503) {
@@ -287,7 +313,7 @@
         .then(function (r) { return r.json(); })
         .then(function (d) {
           thinking.remove();
-          if (d && d.ok && d.transcript) sendText(d.transcript, true);
+          if (d && d.ok && d.transcript) { if (window.__timing) window.__timing.transcript = Date.now(); sendText(d.transcript, true); }
           else micMessage((d && d.error) || 'I did not catch that. Try again.');
         })
         .catch(function () {
@@ -302,6 +328,7 @@
       if (recorder && recorder.state === 'recording') { stopRecording(false); return; }
       stopSpeech();
       unlockAudio();
+      if (!window.__timing) window.__timing = { tap: Date.now() };
       if (!greetedAloud) {
         greetedAloud = true;
         setState('One moment…', 'speaking');

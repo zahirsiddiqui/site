@@ -1,5 +1,5 @@
 // The Ask Maira chat. The key lives in KV and is only ever used here, server side.
-import { bad, json, geminiGenerate } from './_lib.js';
+import { bad, json, geminiGenerate, CHAT_MODELS } from './_lib.js';
 
 const MODEL = 'gemini-3.8-flash';
 
@@ -16,7 +16,11 @@ THE SITE, and these are the only facts you may state:
 
 ANY OTHER QUESTION: you are a general assistant too. A plain question about the world, about phones, about Android, about how to do something, or about anything else gets a real, useful answer from your own knowledge, in the same short voice. The site facts above always win for anything about this site, and you never invent site facts you were not given. If you are unsure about something outside the site, say so plainly rather than guessing.
 
-HOW TO ANSWER: two or three sentences. Plain words, no hype. Never invent a price, a date, a refund, a guarantee, a discount, user numbers, features or delivery times. If someone asks something you do not know, say so and point to WhatsApp on the page. Never discuss keys, the admin area, or anything private; refuse politely.`;
+LANGUAGE: answer in the language the person used. Hindi in Devanagari if they wrote or spoke Hindi, Hinglish if they mixed, Marathi if Marathi, English if English, and any other language they use. Never answer in English to a Hindi question.
+
+LENGTH, because this is spoken aloud: one or two short sentences. Only go longer when someone asks for detail.
+
+HOW TO ANSWER: two or three sentences at most. Plain words, no hype. Never invent a price, a date, a refund, a guarantee, a discount, user numbers, features or delivery times. If someone asks something you do not know, say so and point to WhatsApp on the page. Never discuss keys, the admin area, or anything private; refuse politely.`;
 
 
 export async function onRequestPost({ request, env }) {
@@ -37,7 +41,11 @@ export async function onRequestPost({ request, env }) {
   const out = await geminiGenerate(key, {
     systemInstruction: { parts: [{ text: system }] },
     contents,
-    generationConfig: { temperature: 0.6, maxOutputTokens: 1200 },
+    generationConfig: {
+      temperature: 0.6,
+      maxOutputTokens: 320,
+      thinkingConfig: { thinkingBudget: 0 },
+    },
   });
   if (!out.ok) return json({ ok: false, error: out.message }, 502);
   const data = out.data;
