@@ -1605,7 +1605,7 @@ document.title = SITE.name + ' \u2014 AI developer, Mumbai';
     el.style.transitionDelay=((n%3)*85)+'ms';
     n++;
   });
-  var pending=[].slice.call(seen);
+  var pending=Array.from(seen);
   function show(){
     var vh=window.innerHeight||800;
     for(var i=pending.length-1;i>=0;i--){
