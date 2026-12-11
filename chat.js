@@ -135,6 +135,28 @@
 
     /* Speak the first sentence as soon as it is ready, then play the rest back to
        back while the next clip is already being fetched. */
+    function splitSentences(text) {
+      var parts = String(text).replace(/\s+/g, ' ').match(/[^.!?\u0964]+[.!?\u0964]*/g) || [String(text)];
+      var out = [], buf = '';
+      for (var i = 0; i < parts.length; i++) {
+        buf += parts[i];
+        if (buf.trim().length > 70) { out.push(buf.trim()); buf = ''; }
+      }
+      if (buf.trim()) out.push(buf.trim());
+      return out.length ? out : [String(text)];
+    }
+
+    function clipFor(sentence) {
+      return fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ text: sentence })
+      }).then(function (r) { if (!r.ok) throw new Error('tts ' + r.status); return r.blob(); });
+    }
+
+    /* Speak the first sentence as soon as it lands, then the rest back to back
+       while the next clip is already being fetched. */
     function speak(text, done) {
       stopSpeech();
       var list = splitSentences(text);
@@ -159,7 +181,6 @@
       }
       playNext();
       setTimeout(finish, 45000);
-    }
     }
 
     function add(kind, text) {
