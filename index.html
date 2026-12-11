@@ -852,6 +852,17 @@ html[data-theme="dark"] .apps .maker::before,html:not([data-theme="light"]) .app
     radial-gradient(30% 52% at 62% 44%,rgba(206,222,255,.3),transparent 72%),
     radial-gradient(26% 50% at 84% 62%,rgba(70,110,240,.3),transparent 74%)}
 </style>
+<style id="round3d">
+/* directional entrances that work in every browser (Safari included) */
+.what ol>li,.apps .app,.tiles>div,.faq details,section>header,.faq>h2{animation:none !important}
+.mpR{opacity:0;transition:opacity .8s cubic-bezier(.22,.7,.25,1),transform .95s cubic-bezier(.22,.7,.25,1);will-change:transform}
+.mpR[data-mpdir="left"]{transform:translate3d(-46px,12px,-90px) rotateY(13deg)}
+.mpR[data-mpdir="right"]{transform:translate3d(46px,12px,-90px) rotateY(-13deg)}
+.mpR[data-mpdir="top"]{transform:translate3d(0,-38px,-70px) rotateX(9deg)}
+.mpR[data-mpdir="bottom"]{transform:translate3d(0,38px,-70px) rotateX(-8deg)}
+.mpR.mpRin{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.mpR{transition:none;opacity:1;transform:none}}
+</style>
 </head>
 <body>
 <div class="page">
@@ -1364,5 +1375,21 @@ document.title = SITE.name + ' \u2014 AI developer, Mumbai';
 </script>
 
 </div>
+<script>
+(function(){
+  var els=[].slice.call(document.querySelectorAll('.what ol>li,.apps .app,.tiles>div,.faq details,section>header'));
+  var dirs=['left','right','top','bottom'];
+  els.forEach(function(el,i){
+    el.classList.add('mpR');
+    el.setAttribute('data-mpdir',dirs[i%4]);
+    el.style.transitionDelay=((i%4)*70)+'ms';
+  });
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('mpRin');});return;}
+  var io=new IntersectionObserver(function(en){
+    en.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('mpRin'); io.unobserve(e.target);} });
+  },{rootMargin:'0px 0px -10% 0px',threshold:.12});
+  els.forEach(function(e){io.observe(e);});
+})();
+</script>
 </body>
 </html>
