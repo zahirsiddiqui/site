@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Control room — Mohammed Zahir Siddiqui</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0c0908;--fg:#f7f0e7;--body:#cdbfb2;--accent:#e9a96c;--line:rgba(247,240,231,.14);--card:rgba(255,253,248,.045);--btn-bg:#f7f0e7;--btn-fg:#171210;--ok:#7fd6a4;--warn:#e9c46a;--display:Newsreader,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html[data-theme="light"]{--bg:#f3ece1;--fg:#1a1410;--body:#4b3f35;--accent:#b0601f;--line:rgba(26,20,16,.16);--card:rgba(255,255,255,.55);--btn-bg:#1a1410;--btn-fg:#f7f0e7;--ok:#1f7a4d;--warn:#8a6412}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans);-webkit-text-size-adjust:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 18px 80px}
+nav.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.01em;color:inherit;text-decoration:none}
+.brand .brandmark{display:block;width:30px;height:30px}
+.brand .brandmark svg{width:100%;height:100%;display:block}
+.brandname{font-size:15px;letter-spacing:.01em}
+html[data-theme="light"] .brand .brandmark svg{filter:brightness(.62) saturate(1.15)}
+.mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#e9a96c,#a06cff);display:grid;place-items:center;font:700 14px/1 var(--display);color:#171210}
+a.back{color:var(--body);text-decoration:none;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:1px}
+h1{font-family:var(--display);font-size:clamp(30px,6vw,44px);line-height:1.05;letter-spacing:-.02em;margin:26px 0 8px}
+.sub{color:var(--body);margin:0 0 18px;max-width:56ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--body);border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:var(--card)}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.chip.ok i{background:var(--ok)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 20px}
+.tabs button{font:inherit;font-size:14px;color:var(--body);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.panel{display:none;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px}
+.panel.on{display:block}
+h2{font-family:var(--display);font-size:22px;margin:0 0 6px}
+.hint{color:var(--body);font-size:14px;margin:0 0 16px}
+label{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--body);margin:0 0 6px}
+input[type=password],input[type=text],input[type=number]{width:100%;font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:grid;gap:12px;margin-bottom:14px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:999px;padding:11px 18px;background:var(--btn-bg);color:var(--btn-fg);cursor:pointer}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--fg)}
+.btn.small{padding:8px 14px;font-size:14px}
+.note{font-size:13px;color:var(--body);margin:10px 0 0}
+.err{color:#ff9b8a;font-size:14px;margin:10px 0 0}
+html[data-theme="light"] .err{color:#a4261a}
+.ok{color:var(--ok)}
+.prod{border-top:1px solid var(--line);padding:16px 0}
+.prod:first-of-type{border-top:0;padding-top:0}
+.prod h3{margin:0;font-family:var(--display);font-size:20px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.prod h3 span{font-family:var(--sans);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--body)}
+.drop{border:1px dashed var(--line);border-radius:12px;padding:14px;margin:12px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.drop input{flex:1 1 160px;min-width:0;font-size:14px;color:var(--body)}
+.meta{font-size:13px;color:var(--body);margin:8px 0}
+.meta b{color:var(--fg);font-weight:600}
+.bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 0;display:none}
+.bar.on{display:block}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.lock{max-width:420px;margin:40px auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:560px){.wrap{padding:16px 14px 64px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <a class="brand" href="/"><span class="brandmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="40" height="40" fill="none" aria-hidden="true"><defs><linearGradient id="zsG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset=".52" stop-color="#e99854"/><stop offset="1" stop-color="#8a5bd6"/></linearGradient></defs><rect x="22" y="22" width="212" height="212" rx="64" stroke="url(#zsG)" stroke-width="11"/><path d="M92 90h72l-72 76h72" stroke="url(#zsG)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><circle cx="190" cy="72" r="13" fill="#ffd9a8"/></svg>
+</span><span class="brandname">Zahir Siddiqui</span></a>
+    <a class="back" href="/">Back to the site</a>
+  </nav>
+
+  <h1>Your control room</h1>
+  <p class="sub">Files, prices and the AI key, in one place. Locked behind a PIN only you set. The PIN is checked on the server and is never shown again, not to you and not to anyone.</p>
+
+  <div class="chips" id="chips">
+    <span class="chip" id="c-pin"><i></i>PIN not set</span>
+    <span class="chip" id="c-store"><i></i>Files: GitHub</span>
+    <span class="chip" id="c-key"><i></i>AI key not saved</span>
+    <span class="chip" id="c-voice"><i></i>Voice: built, not yet tested</span>
+  </div>
+
+  <!-- Lock screen -->
+  <section class="panel on lock" id="lock" aria-label="Unlock">
+    <h2 id="lock-title">Enter your PIN</h2>
+    <p class="hint" id="lock-hint">Six digits is plenty. You will use it every time you open this page.</p>
+    <form id="lock-form" class="row">
+      <div><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" required></div>
+      <div id="confirm-wrap" hidden><label for="pin2">Confirm PIN</label><input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8"></div>
+      <div><button class="btn" id="lock-btn" type="submit">Unlock</button></div>
+      <p class="err" id="lock-err" hidden></p>
+    </form>
+  </section>
+
+  <!-- Control room -->
+  <div id="room" hidden>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="files">Files</button>
+      <button role="tab" aria-selected="false" data-tab="prices">Prices</button>
+      <button role="tab" aria-selected="false" data-tab="key">AI key</button>
+      <button role="tab" aria-selected="false" data-tab="pin">PIN</button>
+    </div>
+
+    <section class="panel on" id="tab-files">
+      <h2>Files</h2>
+      <p class="hint">One box per product. Upload the APK, replace it, or delete it. The download button on the site follows whatever is here.</p>
+      <div id="products"></div>
+    </section>
+
+    <section class="panel" id="tab-prices">
+      <h2>Prices</h2>
+      <p class="hint">Change a price and the site follows it. The free build has no price.</p>
+      <form id="price-form" class="row">
+        <div><label for="price">Sukhvaan, in rupees</label><input id="price" type="number" min="1" max="100000" step="1"></div>
+        <div><button class="btn" type="submit">Save price</button></div>
+        <p class="note" id="price-note"></p>
+      </form>
+    </section>
+
+    <section class="panel" id="tab-key">
+      <h2>AI key and voice</h2>
+      <p class="hint">Make a free key in Google AI Studio with your own account, then paste it here once.</p>
+      <ol class="note" style="padding-left:18px">
+        <li>Open aistudio.google.com/apikey and create a key.</li>
+        <li>Paste it below and save. It goes once to your own server and is stored there.</li>
+        <li>This page only ever says "saved". It cannot show the key again, and nobody else can see it, including whoever built this page.</li>
+      </ol>
+      <form id="key-form" class="row" style="margin-top:14px">
+        <div><label for="key">Gemini key</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" type="submit">Save key</button>
+          <button class="btn ghost small" type="button" id="key-remove">Remove key</button>
+        </div>
+        <p class="note" id="key-note"></p>
+        <p class="note">Voice is built and switches on with the same key, but it has not been tested with a live key yet. If it does not work first time, that is why.</p>
+        <p class="err" id="key-err" hidden></p>
+      </form>
+    </section>
+
+    <section class="panel" id="tab-pin">
+      <h2>PIN</h2>
+      <p class="hint">Change the PIN. You will need the current one.</p>
+      <form id="change-form" class="row">
+        <div><label for="cur">Current PIN</label><input id="cur" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password"></div>
+        <div><label for="new">New PIN</label><input id="new" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
+        <div><label for="new2">Confirm new PIN</label><input id="new2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
+        <div><button class="btn" type="submit">Change PIN</button></div>
+        <p class="err" id="pin-err" hidden></p>
+      </form>
+      <p class="note"><button class="btn ghost small" id="signout" type="button">Lock this page</button></p>
+    </section>
+  </div>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const api = async (path, opts = {}) => {
+  const res = await fetch(path, { credentials: 'same-origin', ...opts });
+  let data = null;
+  try { data = await res.json(); } catch {}
+  return { status: res.status, data };
+};
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mb = (n) => `${(n / 1048576).toFixed(1)} MB`;
+const when = (iso) => iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+let state = null;
+
+function chips() {
+  const pinOk = state?.pinSet;
+  $('#c-pin').className = 'chip' + (pinOk ? ' ok' : '');
+  $('#c-pin').innerHTML = `<i></i>PIN ${pinOk ? 'set' : 'not set'}`;
+  $('#c-store').className = 'chip ok';
+  $('#c-store').innerHTML = '<i></i>Files: GitHub release';
+  $('#c-key').className = 'chip' + (state?.keySaved ? ' ok' : '');
+  $('#c-key').innerHTML = `<i></i>AI key ${state?.keySaved ? 'saved' : 'not saved'}`;
+  $('#c-voice').className = 'chip';
+  $('#c-voice').innerHTML = '<i></i>Voice: built, not yet tested';
+}
+
+function products() {
+  const defs = [['free', 'Maria', 'Free build, public download'], ['sukhvaan', 'Sukhvaan', 'Paid build, sent on WhatsApp']];
+  $('#products').innerHTML = defs.map(([id, name, tag]) => {
+    const f = state?.files?.[id];
+    const count = state?.counts?.[id] || 0;
+    return `<div class="prod" data-product="${id}">
+      <h3>${name}<span>${tag}</span></h3>
+      <p class="meta">${f ? `<b>${esc(f.name)}</b> · ${mb(f.size)} · added ${when(f.updated)} · ${count} download${count === 1 ? '' : 's'}` : `No file yet · ${count} download${count === 1 ? '' : 's'}`}</p>
+      <div class="drop">
+        <input type="file" data-file="${id}" aria-label="Choose a file for ${name}">
+        <button class="btn small" data-upload="${id}">${f ? 'Replace' : 'Upload'}</button>
+        ${f ? `<button class="btn ghost small" data-delete="${id}">Delete</button>` : ''}
+      </div>
+      <div class="bar" data-bar="${id}"><i></i></div>
+      <p class="note" data-msg="${id}"></p>
+    </div>`;
+  }).join('');
+}
+
+function show(which) {
+  if (which === 'room') { $('#lock').hidden = true; $('#room').hidden = false; }
+  else { $('#lock').hidden = false; $('#room').hidden = true; }
+}
+
+async function load() {
+  const { status, data } = await api('/api/admin/state');
+  if (status === 401) { show('lock'); return; }
+  state = data;
+  chips(); products(); show('room');
+  $('#price').value = state.prices?.sukhvaan ?? 499;
+  $('#price-note').textContent = `Maria stays free. Sukhvaan is ₹${state.prices?.sukhvaan ?? 499} on the site.`;
+  $('#key-note').textContent = state.keySaved ? 'A key is saved. This page cannot show it.' : 'No key saved yet.';
+  $('#key-note').className = 'note' + (state.keySaved ? ' ok' : '');
+}
+
+async function boot() {
+  const { status } = await api('/api/admin/state');
+  if (status === 200) { await load(); return; }
+  show('lock');
+  // First run: no PIN exists yet. The login endpoint tells us: 409 = no PIN set.
+  const probe = await api('/api/admin/login', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin: 'x' })
+  });
+  if (probe.status === 409) {
+    $('#lock-title').textContent = 'Set your PIN';
+    $('#lock-hint').textContent = 'First run. Choose a PIN you will remember. It is stored as a hash on the server and never shown again.';
+    $('#confirm-wrap').hidden = false;
+    $('#lock-btn').textContent = 'Save PIN and open';
+    $('#lock-form').dataset.mode = 'set';
+  } else {
+    $('#lock-form').dataset.mode = 'login';
+  }
+}
+
+$('#lock-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const mode = e.target.dataset.mode || 'login';
+  const err = $('#lock-err');
+  err.hidden = true;
+  const pin = $('#pin').value.trim();
+  const payload = mode === 'set'
+    ? { pin, confirm: $('#pin2').value.trim() }
+    : { pin };
+  const { status, data } = await api(mode === 'set' ? '/api/admin/pin' : '/api/admin/login', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload)
+  });
+  if (status !== 200) { err.textContent = data?.error || 'That did not work'; err.hidden = false; return; }
+  $('#pin').value = ''; $('#pin2').value = '';
+  await load();
+});
+
+document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.remove('on'));
+  $('#tab-' + b.dataset.tab).classList.add('on');
+}));
+
+document.addEventListener('click', async (e) => {
+  const up = e.target.closest('[data-upload]');
+  const del = e.target.closest('[data-delete]');
+  if (up) {
+    const id = up.dataset.upload;
+    const input = document.querySelector(`input[data-file="${id}"]`);
+    const msg = document.querySelector(`[data-msg="${id}"]`);
+    const bar = document.querySelector(`[data-bar="${id}"]`);
+    if (!input.files?.length) { msg.textContent = 'Choose a file first.'; return; }
+    const file = input.files[0];
+    msg.textContent = `Uploading ${file.name} (${mb(file.size)})…`;
+    bar.classList.add('on');
+    const form = new FormData();
+    form.append('file', file);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `/api/admin/file/${id}`);
+    xhr.withCredentials = true;
+    xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) bar.querySelector('i').style.width = `${Math.round(ev.loaded / ev.total * 100)}%`; };
+    xhr.onload = async () => {
+      bar.classList.remove('on'); bar.querySelector('i').style.width = '0';
+      if (xhr.status === 200) { msg.textContent = 'Saved.'; await load(); }
+      else {
+        let err = 'Upload failed';
+        try { err = JSON.parse(xhr.responseText).error || err; } catch {}
+        msg.textContent = err;
+      }
+    };
+    xhr.onerror = () => { bar.classList.remove('on'); msg.textContent = 'Upload failed. Check the connection and try again.'; };
+    xhr.send(form);
+    return;
+  }
+  if (del) {
+    const id = del.dataset.delete;
+    const msg = document.querySelector(`[data-msg="${id}"]`);
+    if (!confirm('Delete this file? The download button will stop working until you upload another.')) return;
+    const { status, data } = await api(`/api/admin/file/${id}`, { method: 'DELETE' });
+    if (status === 200) await load();
+    else msg.textContent = data?.error || 'Could not delete';
+  }
+});
+
+$('#price-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { status, data } = await api('/api/admin/prices', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ sukhvaan: Number($('#price').value) })
+  });
+  $('#price-note').textContent = status === 200 ? `Saved. Sukhvaan is ₹${data.prices.sukhvaan} on the site.` : (data?.error || 'Could not save');
+  $('#price-note').className = 'note' + (status === 200 ? ' ok' : '');
+  if (status === 200) await load();
+});
+
+$('#key-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('#key-err'); err.hidden = true;
+  const key = $('#key').value.trim();
+  if (!key) return;
+  $('#key-note').textContent = 'Checking with Google…';
+  const { status, data } = await api('/api/admin/key', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key })
+  });
+  $('#key').value = '';
+  if (status !== 200) { err.textContent = data?.error || 'Could not save that key'; err.hidden = false; $('#key-note').textContent = ''; return; }
+  $('#key-note').textContent = 'Key saved. It is stored on the server and this page will not show it again.';
+  $('#key-note').className = 'note ok';
+  await load();
+});
+
+$('#key-remove').addEventListener('click', async () => {
+  if (!confirm('Remove the saved key? The chat and voice will stop until you add another.')) return;
+  await api('/api/admin/key', { method: 'DELETE' });
+  await load();
+});
+
+$('#change-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = $('#pin-err'); err.hidden = true;
+  const { status, data } = await api('/api/admin/pin', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ current: $('#cur').value.trim(), pin: $('#new').value.trim(), confirm: $('#new2').value.trim() })
+  });
+  if (status !== 200) { err.textContent = data?.error || 'Could not change the PIN'; err.hidden = false; return; }
+  $('#cur').value = $('#new').value = $('#new2').value = '';
+  err.textContent = 'PIN changed.';
+  err.className = 'note ok'; err.hidden = false;
+});
+
+$('#signout').addEventListener('click', async () => {
+  await api('/api/admin/logout', { method: 'POST' });
+  location.reload();
+});
+
+boot();
+</script>
+</body>
+</html>
