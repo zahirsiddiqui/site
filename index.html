@@ -1639,12 +1639,14 @@ document.title = SITE.name + ' \u2014 AI developer, Mumbai';
   setTimeout(show,1800);
 })();
 </script>
+<script src="/qr.js"></script>
 <script>
 /* Prices follow the admin panel. The page ships with 499 so it reads right before the fetch lands. */
 (function(){
   function apply(p){
+    p = p || 499;
     document.documentElement.setAttribute('data-price-live', String(p));
-    if (!p || p === 499) return;
+    if (p === 499) return;
     var oldT = '\u20b9499', newT = '\u20b9' + p;
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, hits = [];
     while ((n = w.nextNode())) { if (n.nodeValue && n.nodeValue.indexOf(oldT) !== -1) hits.push(n); }
@@ -1656,15 +1658,36 @@ document.title = SITE.name + ' \u2014 AI developer, Mumbai';
     [].forEach.call(document.querySelectorAll('a[href*="%E2%82%B9499"]'), function(a){
       a.setAttribute('href', a.getAttribute('href').split('%E2%82%B9499').join(encodeURIComponent(newT)));
     });
-    /* The UPI QR image has 499 drawn into it, so it cannot follow a new price.
-       Hiding it is safer than showing a code that charges the old amount. */
-    var qr = document.querySelector('figure.upi');
-    if (qr) qr.style.display = 'none';
+  }
+
+  /* The QR is drawn here from the live price, so it always carries the amount the
+     page shows. The shipped picture is only the first paint. */
+  var UPI = { pa: 'zs215277@oksbi', pn: 'Zahir%20Siddique' };
+  function qrUri(price) {
+    return 'upi://pay?pa=' + UPI.pa + '&pn=' + UPI.pn + '&am=' + price + '.00&cu=INR&tn=Sukhvaan';
+  }
+  function drawQR(price) {
+    var fig = document.querySelector('figure.upi');
+    var img = fig && fig.querySelector('img');
+    if (!img || !window.MairaQR) return;
+    try {
+      var c = document.createElement('canvas');
+      window.MairaQR.draw(c, qrUri(price), 336);
+      img.src = c.toDataURL('image/png');
+      img.setAttribute('alt', 'UPI QR code: \u20b9' + price + ' to ' + UPI.pa + ', payee Zahir Siddique');
+      var cap = fig.querySelector('figcaption');
+      if (cap) cap.innerHTML = 'Scan with any UPI app<span class="upi-id">' + UPI.pa + '</span>Zahir Siddique &middot; \u20b9' + price;
+    } catch (e) {}
   }
   fetch('/api/state', { cache: 'no-store' })
     .then(function(r){ return r.json(); })
-    .then(function(d){ apply(d && d.prices ? d.prices.sukhvaan : null); })
-    .catch(function(){});
+    .then(function(d){
+      var p = d && d.prices ? Number(d.prices.sukhvaan) : 499;
+      if (!p) p = 499;
+      apply(p);
+      drawQR(p);
+    })
+    .catch(function(){ drawQR(499); });
 })();
 </script>
 <script src="/chat.js" defer></script>
