@@ -1,4 +1,4 @@
-/* Ask Maira. Self-mounting: add <script src="/chat.js" defer></script> and this
+/* Ask Maria. Self-mounting: add <script src="/chat.js" defer></script> and this
    draws its own button, panel and styles. It never touches the page's own markup. */
 (function () {
   'use strict';
@@ -27,7 +27,7 @@
       document.head.appendChild(link);
     }
 
-    var launch = el('button', '', MARK + '<span>Ask Maira</span>');
+    var launch = el('button', '', MARK + '<span>Ask Maria</span>');
     launch.id = 'mai-launch';
     launch.type = 'button';
     launch.setAttribute('aria-label', 'Open the chat assistant');
@@ -35,10 +35,10 @@
     var wrap = el('div');
     wrap.id = 'mai-wrap';
     wrap.setAttribute('role', 'dialog');
-    wrap.setAttribute('aria-label', 'Ask Maira');
+    wrap.setAttribute('aria-label', 'Ask Maria');
     wrap.innerHTML =
       '<header>' + MARK +
-      '<span><span class="t">Ask Maira</span><br><span class="s">Built by Mohammed Zahir Siddiqui</span></span>' +
+      '<span><span class="t">Ask Maria</span><br><span class="s">Built by Mohammed Zahir Siddiqui</span></span>' +
       '<button class="x" type="button" aria-label="Close the chat">&times;</button></header>' +
       '<div id="mai-log" role="log" aria-live="polite"></div>' +
       '<form id="mai-form"><input id="mai-in" type="text" autocomplete="off" placeholder="Ask anything about the builds" aria-label="Your message"><button id="mai-send" type="submit">Send</button></form>';

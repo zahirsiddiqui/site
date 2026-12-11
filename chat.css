@@ -1,4 +1,4 @@
-/* Ask Maira, self-mounted. Loaded by chat.js; no markup needed on the page. */
+/* Ask Maria, self-mounted. Loaded by chat.js; no markup needed on the page. */
 #mai-launch{position:fixed;right:18px;bottom:18px;z-index:2147483000;display:flex;align-items:center;gap:9px;padding:11px 16px 11px 12px;border:1px solid rgba(247,240,231,.18);border-radius:999px;background:rgba(18,12,9,.82);color:#f7f0e7;font:600 14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.35)}
 html[data-theme="light"] #mai-launch{background:rgba(255,253,248,.88);color:#1a1410;border-color:rgba(26,20,16,.14);box-shadow:0 14px 40px rgba(60,40,25,.18)}
 #mai-launch .mai-mark{width:22px;height:22px;display:block;color:#e9a96c}

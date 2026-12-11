@@ -1177,7 +1177,7 @@ html[data-theme="light"] .apps .app.free{background:linear-gradient(158deg,#fff,
     <p class="kicker">The free build</p>
     <h2>It comes up out of the page.</h2>
     <p class="sub">This is the one you can have now. Four of the characters it ships with, the voice running on the phone, nothing to pay and no chat to open.</p>
-    <div class="handset-acts"><a class="btn blue" href="https://github.com/zahirsiddiqui/maria/releases/download/v1.0/maria-199.apk" download>Download the free build</a></div>
+    <div class="handset-acts"><a class="btn blue" href="/api/download/free" download>Download the free build</a></div>
     <p class="tiny">Android APK, 42 MB. No account, no sign-in, no bill.</p>
     <p class="help-line">Still stuck? <a href="https://wa.me/919321295872">Message Zahir on WhatsApp</a> and he will take you through it.</p>
     <figure class="walkthrough">
@@ -1276,7 +1276,7 @@ html[data-theme="light"] .apps .app.free{background:linear-gradient(158deg,#fff,
       </div>
       <p class="app-desc">A separate, smaller build, free to everyone. No payment and no WhatsApp step.</p>
       
-      <div class="app-foot"><a class="btn small" href="https://github.com/zahirsiddiqui/maria/releases/download/v1.0/maria-199.apk" download>Download the free build</a><span class="row-note">Downloads straight away. Nothing to pay and no chat to open.</span></div>
+      <div class="app-foot"><a class="btn small" href="/api/download/free" download>Download the free build</a><span class="row-note">Downloads straight away. Nothing to pay and no chat to open.</span></div>
     </article>
 
     <article class="app paid">
@@ -1637,6 +1637,34 @@ document.title = SITE.name + ' \u2014 AI developer, Mumbai';
   show();
   setTimeout(show,600);
   setTimeout(show,1800);
+})();
+</script>
+<script>
+/* Prices follow the admin panel. The page ships with 499 so it reads right before the fetch lands. */
+(function(){
+  function apply(p){
+    document.documentElement.setAttribute('data-price-live', String(p));
+    if (!p || p === 499) return;
+    var oldT = '\u20b9499', newT = '\u20b9' + p;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, hits = [];
+    while ((n = w.nextNode())) { if (n.nodeValue && n.nodeValue.indexOf(oldT) !== -1) hits.push(n); }
+    hits.forEach(function(t){ t.nodeValue = t.nodeValue.split(oldT).join(newT); });
+    [].forEach.call(document.querySelectorAll('[alt]'), function(el){
+      var a = el.getAttribute('alt');
+      if (a && a.indexOf(oldT) !== -1) el.setAttribute('alt', a.split(oldT).join(newT));
+    });
+    [].forEach.call(document.querySelectorAll('a[href*="%E2%82%B9499"]'), function(a){
+      a.setAttribute('href', a.getAttribute('href').split('%E2%82%B9499').join(encodeURIComponent(newT)));
+    });
+    /* The UPI QR image has 499 drawn into it, so it cannot follow a new price.
+       Hiding it is safer than showing a code that charges the old amount. */
+    var qr = document.querySelector('figure.upi');
+    if (qr) qr.style.display = 'none';
+  }
+  fetch('/api/state', { cache: 'no-store' })
+    .then(function(r){ return r.json(); })
+    .then(function(d){ apply(d && d.prices ? d.prices.sukhvaan : null); })
+    .catch(function(){});
 })();
 </script>
 <script src="/chat.js" defer></script>
