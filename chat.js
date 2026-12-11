@@ -269,9 +269,10 @@
       if (!greetedAloud) {
         greetedAloud = true;
         setState('One moment…', 'speaking');
-        speak('Welcome to Mohammed Zahir Siddiqui\u2019s website. I am his assistant. Just speak, and I will answer.', function () {
-          startRecording();
-        });
+        var started = false;
+        function afterGreeting() { if (!started) { started = true; startRecording(); } }
+        speak('Welcome to Mohammed Zahir Siddiqui\u2019s website. I am his assistant. Just speak, and I will answer.', afterGreeting);
+        setTimeout(afterGreeting, 7000);
         return;
       }
       startRecording();
