@@ -1,11 +1,22 @@
 // The public download: count the hit, then hand the file over.
-import { bad, readFiles, PRODUCTS } from '../_lib.js';
+import { bad, readFiles, release, PRODUCTS } from '../_lib.js';
 
 export async function onRequestGet({ env, params }) {
   const product = params.product;
   if (!PRODUCTS.includes(product)) return bad('unknown product', 404);
   const files = await readFiles(env);
-  const file = files[product];
+  let file = files[product];
+
+  // Before he uploads anything through the panel, fall back to the APK that is
+  // already on the release, so the free button never breaks.
+  if (!file?.url && product === 'free') {
+    try {
+      const rel = await release(env);
+      const asset = (rel.assets || []).find((a) => /^maria.*\.apk$/i.test(a.name));
+      if (asset) file = { name: asset.name, size: asset.size, assetId: asset.id, url: asset.browser_download_url };
+    } catch {}
+  }
+
   if (!file?.url) return bad('nothing uploaded for that product yet', 404);
   try {
     const total = Number((await env.STORE.get(`count:${product}`)) || 0) + 1;
