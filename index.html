@@ -885,6 +885,37 @@ html:not([data-theme="light"]) .apps .app.paid .upi,
 html:not([data-theme="light"]) .apps .app.paid .upi *{color:#141414 !important}
 html:not([data-theme="light"]) .apps .app.paid .upi .upi-id{color:#1f3a6e !important}
 </style>
+<style id="round6">
+/* paid card follows the old build's premium blue look: dark card, thin blue outline, blue type */
+.apps .app.paid{
+  background:linear-gradient(170deg,rgba(20,21,27,.97),rgba(11,12,17,.99)) !important;
+  border:1px solid rgba(74,112,240,.6) !important;
+  box-shadow:0 0 0 1px rgba(74,112,240,.14),0 0 70px -34px rgba(60,100,255,.45),0 30px 80px -44px rgba(24,48,170,.7) !important;
+}
+.apps .app.paid::before{
+  background:linear-gradient(115deg,transparent 34%,rgba(110,150,255,.14) 48%,transparent 62%) !important;
+  mix-blend-mode:screen !important}
+.apps .app.paid .app-name{color:#c9d9ff !important;text-shadow:0 0 26px rgba(90,135,255,.5),0 0 70px rgba(60,100,255,.3) !important}
+.apps .app.paid .amt,.apps .app.paid .price-now{color:#5f8dff !important;text-shadow:0 0 22px rgba(80,130,255,.45) !important}
+.apps .app.paid .app-desc,.apps .app.paid .app-time,.apps .app.paid .wait-note,
+.apps .app.paid .row-note,.apps .app.paid .pay-mail{color:#dde5f6 !important}
+.apps .app.paid .maker{color:#cfdaee !important;text-shadow:0 0 16px rgba(90,135,255,.4) !important}
+.apps .app.paid .pay-mail a{color:#f4b57c !important}
+html[data-theme="light"] .apps .app.paid{
+  background:linear-gradient(170deg,#f7f9ff,#edf2ff) !important;
+  border:1px solid rgba(48,86,220,.5) !important;
+  box-shadow:0 0 0 1px rgba(48,86,220,.08),0 24px 60px -38px rgba(48,86,220,.45) !important}
+html[data-theme="light"] .apps .app.paid .app-name{color:#12306e !important;text-shadow:none !important}
+html[data-theme="light"] .apps .app.paid .amt,html[data-theme="light"] .apps .app.paid .price-now{color:#2447c9 !important;text-shadow:none !important}
+html[data-theme="light"] .apps .app.paid .app-desc,html[data-theme="light"] .apps .app.paid .app-time,
+html[data-theme="light"] .apps .app.paid .wait-note,html[data-theme="light"] .apps .app.paid .row-note,
+html[data-theme="light"] .apps .app.paid .pay-mail{color:#16233f !important}
+html[data-theme="light"] .apps .app.paid .maker{color:#33456b !important;text-shadow:none !important}
+html[data-theme="light"] .apps .app.paid .pay-mail a{color:#7c420f !important}
+/* UPI caption stays dark on its cream panel at every width */
+.apps .app.paid .upi,.apps .app.paid .upi *{color:#141414 !important}
+.apps .app.paid .upi .upi-id{color:#1f3a6e !important}
+</style>
 </head>
 <body>
 <div class="page">
