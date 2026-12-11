@@ -916,6 +916,50 @@ html[data-theme="light"] .apps .app.paid .pay-mail a{color:#7c420f !important}
 .apps .app.paid .upi,.apps .app.paid .upi *{color:#141414 !important}
 .apps .app.paid .upi .upi-id{color:#1f3a6e !important}
 </style>
+<style id="round7">
+/* stronger, page-wide alternating arrivals */
+.mpR{opacity:0;transition:opacity .7s cubic-bezier(.22,.7,.25,1),transform 1.05s cubic-bezier(.16,.8,.2,1);will-change:transform,opacity}
+.mpR[data-mpdir="left"]{transform:translate3d(-68px,20px,-140px) rotateY(17deg) rotateX(3deg)}
+.mpR[data-mpdir="right"]{transform:translate3d(68px,20px,-140px) rotateY(-17deg) rotateX(3deg)}
+.mpR[data-mpdir="top"]{transform:translate3d(0,-56px,-120px) rotateX(13deg)}
+.mpR[data-mpdir="bottom"]{transform:translate3d(0,56px,-120px) rotateX(-11deg)}
+.mpR.mpRin{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.mpR{transition:none;opacity:1;transform:none}}
+
+/* premium QR panel */
+.apps .app.paid .upi{
+  position:relative;isolation:isolate;overflow:hidden;max-width:236px;padding:18px 18px 14px;margin:0;
+  border-radius:24px;
+  background:linear-gradient(158deg,#ffffff 0%,#f2f6ff 58%,#e6edff 100%);
+  box-shadow:0 30px 64px -34px rgba(12,28,90,.6),0 0 0 1px rgba(255,255,255,.7) inset,0 0 46px -18px rgba(80,120,255,.5);
+  transform:rotate(-3.2deg);
+  transition:transform .7s cubic-bezier(.2,.8,.2,1),box-shadow .7s ease}
+.apps .app.paid .upi:hover{transform:rotate(0deg) translateY(-5px);
+  box-shadow:0 38px 80px -34px rgba(12,28,90,.7),0 0 0 1px rgba(255,255,255,.8) inset,0 0 64px -16px rgba(80,120,255,.65)}
+.apps .app.paid .upi::before{content:"";position:absolute;inset:7px;border-radius:18px;pointer-events:none;opacity:.6;
+  background:
+    linear-gradient(#4a6bff,#4a6bff) left top/18px 2px no-repeat,
+    linear-gradient(#4a6bff,#4a6bff) left top/2px 18px no-repeat,
+    linear-gradient(#4a6bff,#4a6bff) right top/18px 2px no-repeat,
+    linear-gradient(#4a6bff,#4a6bff) right top/2px 18px no-repeat,
+    linear-gradient(#4a6bff,#4a6bff) left bottom/18px 2px no-repeat,
+    linear-gradient(#4a6bff,#4a6bff) left bottom/2px 18px no-repeat,
+    linear-gradient(#4a6bff,#4a6bff) right bottom/18px 2px no-repeat,
+    linear-gradient(#4a6bff,#4a6bff) right bottom/2px 18px no-repeat}
+.apps .app.paid .upi::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:2;
+  background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%);
+  background-size:280% 100%;animation:mpQrSheen 6.5s linear infinite}
+@keyframes mpQrSheen{0%{background-position:130% 0}100%{background-position:-70% 0}}
+.apps .app.paid .upi img{display:block;margin:0 auto;width:100%;max-width:190px;height:auto;border-radius:12px;
+  background:#fff;padding:7px;box-sizing:content-box;position:relative;z-index:1;
+  box-shadow:0 10px 26px -14px rgba(10,25,80,.45)}
+.apps .app.paid .upi figcaption{display:block;margin-top:12px;text-align:center;line-height:1.55;
+  font-size:12px;letter-spacing:.01em;color:#14233f !important}
+.apps .app.paid .upi .upi-id{display:inline-block;margin:5px 0 4px;padding:3px 9px;border-radius:999px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:.02em;
+  color:#0f2a63 !important;background:rgba(64,104,240,.1);border:1px solid rgba(64,104,240,.22)}
+@media (max-width:640px){.apps .app.paid .upi{max-width:100%;transform:rotate(-2.2deg)}}
+</style>
 </head>
 <body>
 <div class="page">
@@ -1430,19 +1474,35 @@ document.title = SITE.name + ' \u2014 AI developer, Mumbai';
 </div>
 <script>
 (function(){
-  var els=[].slice.call(document.querySelectorAll('.what ol>li,.apps .app,.tiles>div,.faq details,section>header'));
   var dirs=['left','right','top','bottom'];
-  els.forEach(function(el,i){
-    el.classList.add('mpR');
-    el.setAttribute('data-mpdir',dirs[i%4]);
-    el.style.transitionDelay=((i%4)*70)+'ms';
+  var n=0;
+  var roots=[].slice.call(document.querySelectorAll('.page > section, .page > footer, footer'));
+  var targets=[];
+  roots.forEach(function(sec){
+    [].slice.call(sec.children).forEach(function(el){
+      if(el.classList.contains('pop')||el.classList.contains('stage')||el.classList.contains('marquee'))return;
+      if(el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
+      targets.push(el);
+    });
   });
-  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('mpRin');});return;}
+  ['.what ol>li','.apps .app','.tiles>div','.faq details','.about-shot','.walkthrough','.chat .msg'].forEach(function(s){
+    [].slice.call(document.querySelectorAll(s)).forEach(function(el){targets.push(el);});
+  });
+  var seen=new Set();
+  targets.forEach(function(el){
+    if(seen.has(el))return; seen.add(el);
+    el.classList.add('mpR');
+    el.setAttribute('data-mpdir',dirs[n%4]);
+    el.style.transitionDelay=((n%3)*85)+'ms';
+    n++;
+  });
+  if(!('IntersectionObserver' in window)){targets.forEach(function(e){e.classList.add('mpRin');});return;}
   var io=new IntersectionObserver(function(en){
     en.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('mpRin'); io.unobserve(e.target);} });
-  },{rootMargin:'0px 0px -10% 0px',threshold:.12});
-  els.forEach(function(e){io.observe(e);});
+  },{rootMargin:'0px 0px -8% 0px',threshold:.1});
+  seen.forEach(function(e){io.observe(e);});
 })();
 </script>
+
 </body>
 </html>
