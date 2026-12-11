@@ -1,6 +1,6 @@
 // Voice. The browser records a short clip, this function turns it into text with
 // his own key (which never leaves the server), and the page then asks /api/chat.
-import { bad, json } from './_lib.js';
+import { bad, json, geminiGenerate } from './_lib.js';
 
 const MODEL = 'gemini-3.8-flash';
 const MAX = 8 * 1024 * 1024;
@@ -36,12 +36,9 @@ export async function onRequestPost({ request, env }) {
     generationConfig: { temperature: 0, maxOutputTokens: 200 },
   };
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`,
-    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }
-  );
-  const data = await res.json().catch(() => null);
-  if (!res.ok) return json({ ok: false, error: data?.error?.message || `upstream ${res.status}` }, 502);
+  const out = await geminiGenerate(key, body);
+  if (!out.ok) return json({ ok: false, error: out.message }, 502);
+  const data = out.data;
 
   const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join(' ').trim();
   if (!text || /^nothing$/i.test(text)) return json({ ok: false, error: 'I did not catch that. Try again.' }, 422);

@@ -1,5 +1,5 @@
 // The Ask Maira chat. The key lives in KV and is only ever used here, server side.
-import { bad, json } from './_lib.js';
+import { bad, json, geminiGenerate } from './_lib.js';
 
 const MODEL = 'gemini-3.8-flash';
 
@@ -34,21 +34,13 @@ export async function onRequestPost({ request, env }) {
     .filter((m) => m && typeof m.text === 'string' && m.text.trim())
     .map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.text).slice(0, 4000) }] }));
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`,
-    {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents,
-        generationConfig: { temperature: 0.6, maxOutputTokens: 400 },
-      }),
-    }
-  );
-
-  const data = await res.json().catch(() => null);
-  if (!res.ok) return json({ ok: false, error: data?.error?.message || `upstream ${res.status}` }, 502);
+  const out = await geminiGenerate(key, {
+    systemInstruction: { parts: [{ text: system }] },
+    contents,
+    generationConfig: { temperature: 0.6, maxOutputTokens: 400 },
+  });
+  if (!out.ok) return json({ ok: false, error: out.message }, 502);
+  const data = out.data;
   const reply = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
   if (!reply) return json({ ok: false, error: 'empty reply' }, 502);
   return json({ ok: true, reply });

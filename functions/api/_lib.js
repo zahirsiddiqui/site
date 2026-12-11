@@ -135,3 +135,21 @@ export async function readFiles(env) {
 }
 
 export const PRODUCTS = ['free', 'sukhvaan'];
+
+// One Gemini call, trying a few models in order so a busy model does not break the chat.
+export const CHAT_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite'];
+
+export async function geminiGenerate(key, body, models = CHAT_MODELS) {
+  let last = { ok: false, status: 0, message: 'no model answered' };
+  for (const model of models) {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
+      { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }
+    );
+    const data = await res.json().catch(() => null);
+    if (res.ok) return { ok: true, data, model };
+    last = { ok: false, status: res.status, message: data?.error?.message || `upstream ${res.status}` };
+    if (res.status !== 429 && res.status !== 503 && res.status !== 500) break;
+  }
+  return last;
+}
