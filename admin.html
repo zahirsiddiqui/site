@@ -317,7 +317,14 @@ $('#key-form').addEventListener('submit', async (e) => {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key })
   });
   $('#key').value = '';
-  if (status !== 200) { err.textContent = data?.error || 'Could not save that key'; err.hidden = false; $('#key-note').textContent = ''; return; }
+  if (status !== 200) {
+    err.textContent = status === 401
+      ? 'Your session expired. Reload this page and enter your PIN again, then save the key.'
+      : (data?.error || 'Could not save that key');
+    err.hidden = false;
+    $('#key-note').textContent = '';
+    return;
+  }
   $('#key-note').textContent = 'Key saved. It is stored on the server and this page will not show it again.';
   $('#key-note').className = 'note ok';
   await load();
