@@ -683,11 +683,11 @@ html[data-theme="light"] .marquee::before{background:radial-gradient(closest-sid
 .apps .app.paid::after{content:"";position:absolute;right:-6%;top:-18%;width:56%;height:86%;z-index:-1;pointer-events:none;
   background:radial-gradient(closest-side,rgba(233,152,84,.30),transparent 76%);animation:mpGlow 10s ease-in-out infinite}
 .apps .app.free .app-name{background-image:linear-gradient(100deg,#f7f0e7 16%,var(--accent) 44%,#f7f0e7 72%);
-  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:mpSheen 9s linear infinite}
+  background-size:220% 100%;-webkit-background-clip:text !important;background-clip:text !important;
+  color:transparent !important;-webkit-text-fill-color:transparent !important;animation:mpSheen 9s linear infinite}
 .apps .app.paid .app-name{background-image:linear-gradient(100deg,var(--fg) 14%,var(--accent) 40%,#ffd9a8 52%,var(--accent) 62%,var(--fg) 86%);
-  background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  -webkit-text-fill-color:transparent;animation:mpSheen 9s linear infinite}
+  background-size:240% 100%;-webkit-background-clip:text !important;background-clip:text !important;
+  color:transparent !important;-webkit-text-fill-color:transparent !important;animation:mpSheen 9s linear infinite}
 .apps .maker{display:inline-block;font-family:var(--display);font-size:clamp(15px,1.7vw,21px);letter-spacing:-.01em;
   color:var(--muted);animation:mpFloat 8s ease-in-out infinite}
 .apps .app .amt{animation:mpFloat 7s ease-in-out infinite}
