@@ -879,6 +879,12 @@ html[data-theme="light"] .apps .app.paid .amt,html[data-theme="light"] .apps .ap
 html[data-theme="light"] .apps .app.paid .app-name{color:#0d2350 !important}
 html[data-theme="light"] .apps .app.paid .pay-mail a{color:#7c420f !important}
 </style>
+<style id="round5">
+/* the UPI caption sits on a cream panel, so its text stays dark in every theme */
+html:not([data-theme="light"]) .apps .app.paid .upi,
+html:not([data-theme="light"]) .apps .app.paid .upi *{color:#141414 !important}
+html:not([data-theme="light"]) .apps .app.paid .upi .upi-id{color:#1f3a6e !important}
+</style>
 </head>
 <body>
 <div class="page">
