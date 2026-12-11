@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="40" height="40" fill="none">
+  <defs>
+    <linearGradient id="amberGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd9a8"/>
+      <stop offset="1" stop-color="#d98f52"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <circle cx="128" cy="128" r="76" fill="none" stroke="#e9a96c" stroke-width="40"
+      stroke-linecap="round" stroke-dasharray="422.6 54.9"
+      transform="rotate(-28 128 128)"/>
+    <circle cx="128" cy="128" r="26" fill="currentColor"/>
+  </g>
+</svg>
