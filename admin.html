@@ -90,7 +90,7 @@ html[data-theme="light"] .err{color:#a4261a}
     <span class="chip" id="c-pin"><i></i>PIN not set</span>
     <span class="chip" id="c-store"><i></i>Files: GitHub</span>
     <span class="chip" id="c-key"><i></i>AI key not saved</span>
-    <span class="chip" id="c-voice"><i></i>Voice: built, not yet tested</span>
+    <span class="chip" id="c-voice"><i></i>Voice: needs the AI key</span>
   </div>
 
   <!-- Lock screen -->
@@ -208,8 +208,8 @@ function chips() {
   $('#c-store').innerHTML = '<i></i>Files: GitHub release';
   $('#c-key').className = 'chip' + (state?.keySaved ? ' ok' : '');
   $('#c-key').innerHTML = `<i></i>AI key ${state?.keySaved ? 'saved' : 'not saved'}`;
-  $('#c-voice').className = 'chip';
-  $('#c-voice').innerHTML = '<i></i>Voice: built, not yet tested';
+  $('#c-voice').className = 'chip' + (state && state.keySaved ? ' ok' : '');
+  $('#c-voice').innerHTML = state && state.keySaved ? '<i></i>Voice ready' : '<i></i>Voice: needs the AI key';
 }
 
 function products() {
