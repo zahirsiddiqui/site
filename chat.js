@@ -247,7 +247,10 @@
             pending.textContent = 'The assistant is not switched on yet. Zahir turns it on from his admin area, and until then you can message him on WhatsApp.';
           } else {
             pending.className = 'mai-msg note';
-            pending.textContent = 'That did not go through. Try again in a moment.';
+            var why = String((res.d && res.d.error) || '');
+            pending.textContent = /quota|exceeded|rate limit/i.test(why)
+              ? 'The assistant has used up its free allowance for today. It comes back tomorrow. You can message Zahir on WhatsApp in the meantime.'
+              : 'That did not go through. Try again in a moment.';
           }
         })
         .catch(function () {
