@@ -1605,11 +1605,25 @@ document.title = SITE.name + ' \u2014 AI developer, Mumbai';
     el.style.transitionDelay=((n%3)*85)+'ms';
     n++;
   });
-  if(!('IntersectionObserver' in window)){targets.forEach(function(e){e.classList.add('mpRin');});return;}
-  var io=new IntersectionObserver(function(en){
-    en.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('mpRin'); io.unobserve(e.target);} });
-  },{rootMargin:'0px 0px -8% 0px',threshold:.1});
-  seen.forEach(function(e){io.observe(e);});
+  var pending=[].slice.call(seen);
+  function show(){
+    var vh=window.innerHeight||800;
+    for(var i=pending.length-1;i>=0;i--){
+      var r=pending[i].getBoundingClientRect();
+      if(r.top < vh*0.92 && r.bottom > -vh*0.6){ pending[i].classList.add('mpRin'); pending.splice(i,1); }
+    }
+    if(!pending.length){
+      window.removeEventListener('scroll',onScroll);
+      window.removeEventListener('resize',onScroll);
+    }
+  }
+  var tick=false;
+  function onScroll(){ if(tick)return; tick=true; requestAnimationFrame(function(){tick=false;show();}); }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  show();
+  setTimeout(show,600);
+  setTimeout(show,1800);
 })();
 </script>
 <script src="/chat.js" defer></script>
