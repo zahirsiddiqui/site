@@ -843,6 +843,15 @@ html[data-theme="light"] .apps .app.paid li,html[data-theme="light"] .apps .app.
 html[data-theme="light"] .apps .app.paid .maker{color:#3a4f86 !important}
 html[data-theme="light"] .apps .app.paid::before{opacity:.35}
 </style>
+<style id="round3c">
+.apps .maker::before{inset:-34% -14%;filter:blur(15px) saturate(1.1);opacity:.8}
+.apps .maker::after{inset:-70% -10%;opacity:.85}
+html[data-theme="dark"] .apps .maker::before,html:not([data-theme="light"]) .apps .maker::before{
+  background:
+    radial-gradient(34% 54% at 22% 50%,rgba(96,146,255,.34),transparent 70%),
+    radial-gradient(30% 52% at 62% 44%,rgba(206,222,255,.3),transparent 72%),
+    radial-gradient(26% 50% at 84% 62%,rgba(70,110,240,.3),transparent 74%)}
+</style>
 </head>
 <body>
 <div class="page">
