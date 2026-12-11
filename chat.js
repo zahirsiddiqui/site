@@ -81,19 +81,29 @@
       mic.setAttribute('data-mode', mode || 'idle');
     }
 
-    function canSpeak() { return !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function'; }
+    /* Speech comes from the server: Gemini's own voice, not the phone's robot voice.
+       The browser voice is kept only as a fallback and is never mentioned. */
+    var player = new Audio();
+    player.preload = 'auto';
+    var playerUrl = null;
+    var unlocked = false;
 
-    function speak(text, done) {
-      if (!canSpeak()) {
-        if (!speakWarned) {
-          speakWarned = true;
-          add('note', 'This browser cannot speak replies out loud, so they will appear as text here. The iPhone and Android browsers can.');
-        }
-        if (done) done();
-        return;
-      }
+    var SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
+
+    function unlockAudio() {
+      if (unlocked) return;
+      unlocked = true;
+      try { player.src = SILENCE; player.play().catch(function () {}); } catch (e) {}
+    }
+
+    function stopSpeech() {
+      try { player.pause(); } catch (e) {}
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function browserVoice(text, done) {
+      if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') { if (done) done(); return; }
       try {
-        window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
         u.lang = 'en-IN';
         u.rate = 1.02;
@@ -101,6 +111,30 @@
         u.onerror = function () { if (done) done(); };
         window.speechSynthesis.speak(u);
       } catch (e) { if (done) done(); }
+    }
+
+    function speak(text, done) {
+      var finished = false;
+      function finish() { if (!finished) { finished = true; if (done) done(); } }
+      stopSpeech();
+      fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ text: text })
+      })
+        .then(function (r) { if (!r.ok) throw new Error('tts ' + r.status); return r.blob(); })
+        .then(function (blob) {
+          if (playerUrl) { try { URL.revokeObjectURL(playerUrl); } catch (e) {} }
+          playerUrl = URL.createObjectURL(blob);
+          player.src = playerUrl;
+          player.onended = finish;
+          player.onerror = function () { browserVoice(text, finish); };
+          var pr = player.play();
+          if (pr && pr.catch) pr.catch(function () { browserVoice(text, finish); });
+          setTimeout(finish, 20000);
+        })
+        .catch(function () { browserVoice(text, finish); });
     }
 
     function add(kind, text) {
@@ -121,7 +155,7 @@
       wrap.classList.remove('on');
       launch.style.display = '';
       stopRecording(true);
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      stopSpeech();
     }
 
     function greet() {
@@ -266,6 +300,8 @@
     mic.addEventListener('click', function () {
       if (busy) return;
       if (recorder && recorder.state === 'recording') { stopRecording(false); return; }
+      stopSpeech();
+      unlockAudio();
       if (!greetedAloud) {
         greetedAloud = true;
         setState('One moment…', 'speaking');
