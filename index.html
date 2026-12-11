@@ -821,6 +821,28 @@ html[data-theme="light"] .apps .app.paid .amt{color:#1d3a8f !important}
   .what ol>li,.apps .app,.tiles>div,.faq details,section>header,.faq>h2,.phone-body,
   .brandmark svg,.footmark svg,.apps .app.paid::before{animation:none !important}}
 </style>
+<style id="round3b">
+.apps .app.paid::before{opacity:.55;mix-blend-mode:screen;z-index:0}
+.apps .app.paid>*{position:relative;z-index:1}
+.apps .app.paid p,.apps .app.paid .sub,.apps .app.paid li,.apps .app.paid span{color:#c8d6f2}
+.apps .app.paid .maker{color:#a9bdea !important}
+.apps .app.paid .amt{color:#dbe7ff !important}
+.apps .maker::before{
+  background:
+    radial-gradient(38% 60% at 20% 50%,rgba(96,146,255,.55),transparent 70%),
+    radial-gradient(34% 58% at 62% 42%,rgba(196,214,255,.5),transparent 72%),
+    radial-gradient(30% 55% at 86% 62%,rgba(70,110,240,.5),transparent 74%)}
+.apps .maker::after{
+  background:
+    radial-gradient(2px 2px at 12% 42%,rgba(214,228,255,.95),transparent 60%),
+    radial-gradient(1.6px 1.6px at 38% 24%,rgba(214,228,255,.9),transparent 60%),
+    radial-gradient(1.4px 1.4px at 63% 68%,rgba(214,228,255,.85),transparent 60%),
+    radial-gradient(1.8px 1.8px at 88% 32%,rgba(214,228,255,.95),transparent 60%)}
+html[data-theme="light"] .apps .app.paid p,html[data-theme="light"] .apps .app.paid .sub,
+html[data-theme="light"] .apps .app.paid li,html[data-theme="light"] .apps .app.paid span{color:#24365f}
+html[data-theme="light"] .apps .app.paid .maker{color:#3a4f86 !important}
+html[data-theme="light"] .apps .app.paid::before{opacity:.35}
+</style>
 </head>
 <body>
 <div class="page">
