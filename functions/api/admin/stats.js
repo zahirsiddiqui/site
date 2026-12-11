@@ -32,14 +32,14 @@ export async function onRequestGet({ request, env }) {
   }
 
   const days = Object.keys(byDay).sort().map((date) => ({ date, ...byDay[date] }));
-  const price99 = 99;
+  const priceBasic = 199;
   const price499 = Number(prices.sukhvaan || 499);
 
   return json({
     ok: true,
     totals,
-    revenue: { basic: totals.basic * price99, sukhvaan: totals.sukhvaan * price499 },
-    prices: { basic: price99, sukhvaan: price499 },
+    revenue: { basic: totals.basic * priceBasic, sukhvaan: totals.sukhvaan * price499 },
+    prices: { basic: priceBasic, sukhvaan: price499 },
     days,
     recent: log.slice(-6).reverse(),
   });

@@ -126,7 +126,7 @@ html[data-theme="light"] .err{color:#a4261a}
         <div class="sale-row">
           <select id="sale-product">
             <option value="sukhvaan">Sukhvaan, 499</option>
-            <option value="basic">99 build</option>
+            <option value="basic">199 build</option>
           </select>
           <button class="btn" id="sale-add" type="button">Add one</button>
         </div>
@@ -261,19 +261,22 @@ async function loadStats() {
   if (r.status !== 200) return;
   var d = r.data;
   var today = d.days[d.days.length - 1] || { free: 0, basic: 0, sukhvaan: 0 };
+  var basicLabel = '\u20b9' + d.prices.basic + ' build';
+  var pick = document.querySelector('#sale-product option[value="basic"]');
+  if (pick) pick.textContent = d.prices.basic + ' build';
   $('#num-totals').innerHTML = [
     ['Free downloads', d.totals.free, 'today ' + today.free, ''],
     ['Sukhvaan, ' + money(d.prices.sukhvaan), d.totals.sukhvaan, 'today ' + today.sukhvaan, money(d.revenue.sukhvaan) + ' in'],
-    ['\u20b999 build', d.totals.basic, 'today ' + today.basic, money(d.revenue.basic) + ' in'],
+    [basicLabel, d.totals.basic, 'today ' + today.basic, money(d.revenue.basic) + ' in'],
     ['Revenue, both', '', '', money(d.revenue.basic + d.revenue.sukhvaan) + ' total']
   ].map(function (c) {
     return '<div class="num"><b>' + (c[1] === '' ? '&nbsp;' : c[1]) + '</b><span>' + c[0] + '</span>' + (c[2] ? '<em>' + c[2] + '</em>' : '') + (c[3] ? '<em>' + c[3] + '</em>' : '') + '</div>';
   }).join('');
   $('#num-chart').innerHTML = drawChart(d.days);
-  $('#num-legend').innerHTML = 'Last 30 days: <span style="color:#e9a96c">free downloads</span> \u00b7 <span style="color:#a06cff">Sukhvaan</span> \u00b7 <span style="color:#7fd6a4">\u20b999</span>';
+  $('#num-legend').innerHTML = 'Last 30 days: <span style="color:#e9a96c">free downloads</span> \u00b7 <span style="color:#a06cff">Sukhvaan</span> \u00b7 <span style="color:#7fd6a4">\u20b9' + d.prices.basic + '</span>';
   $('#num-recent').innerHTML = d.recent.length
     ? '<h3 style="font-family:var(--display);font-size:18px;margin:18px 0 6px">Recent sales</h3>' + d.recent.map(function (e) {
-        var label = e.product === 'sukhvaan' ? 'Sukhvaan' : '\u20b999 build';
+        var label = e.product === 'sukhvaan' ? 'Sukhvaan' : basicLabel;
         var when = new Date(e.ts).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
         return '<div class="entry"><span>' + label + ' \u00b7 ' + when + '</span><button data-undo="' + e.id + '">Undo</button></div>';
       }).join('')
