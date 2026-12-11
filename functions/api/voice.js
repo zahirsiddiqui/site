@@ -33,7 +33,7 @@ export async function onRequestPost({ request, env }) {
         { inlineData: { mimeType: type, data: btoa(bin) } },
       ],
     }],
-    generationConfig: { temperature: 0, maxOutputTokens: 200 },
+    generationConfig: { temperature: 0, maxOutputTokens: 400 },
   };
 
   const out = await geminiGenerate(key, body);

@@ -37,7 +37,7 @@ export async function onRequestPost({ request, env }) {
   const out = await geminiGenerate(key, {
     systemInstruction: { parts: [{ text: system }] },
     contents,
-    generationConfig: { temperature: 0.6, maxOutputTokens: 400 },
+    generationConfig: { temperature: 0.6, maxOutputTokens: 1200 },
   });
   if (!out.ok) return json({ ok: false, error: out.message }, 502);
   const data = out.data;
