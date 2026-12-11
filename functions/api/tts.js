@@ -2,7 +2,7 @@
 // The key stays here. Identical text is cached so a repeat question is not billed twice.
 import { bad, json, sha256hex } from './_lib.js';
 
-const MODEL = 'gemini-3.8-flash-tts';
+const MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
 const VOICE = 'Aoede';           // warm, unhurried; handles Hindi words inside English
 const MAX_CHARS = 700;
 
@@ -39,23 +39,32 @@ export async function onRequestPost({ request, env }) {
     return new Response(bytes, { headers: { 'content-type': 'audio/wav', 'cache-control': 'private, max-age=86400' } });
   }
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`,
-    {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text }] }],
-        generationConfig: {
-          responseModalities: ['AUDIO'],
-          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } },
-        },
-      }),
-    }
-  );
+  const payload = JSON.stringify({
+    contents: [{ role: 'user', parts: [{ text }] }],
+    generationConfig: {
+      responseModalities: ['AUDIO'],
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } },
+    },
+  });
 
-  const data = await res.json().catch(() => null);
-  if (!res.ok) return json({ ok: false, error: data?.error?.message || `upstream ${res.status}` }, 502);
+  let res = null, data = null, lastError = 'no voice model answered', lastStatus = 502;
+  for (const model of MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload }
+      );
+      data = await res.json().catch(() => null);
+      if (res.ok) break;
+      lastError = data?.error?.message || `upstream ${res.status}`;
+      lastStatus = res.status;
+      if (res.status !== 429 && res.status !== 503 && res.status !== 500) break;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    if (res && res.ok) break;
+  }
+
+  if (!res || !res.ok) return json({ ok: false, error: lastError }, lastStatus === 429 ? 429 : 502);
 
   const part = (data?.candidates?.[0]?.content?.parts || []).find((p) => p.inlineData || p.inline_data);
   const inline = part?.inlineData || part?.inline_data;
