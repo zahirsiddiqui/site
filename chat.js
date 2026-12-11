@@ -1,15 +1,26 @@
-/* Ask Maria. Self-mounting: add <script src="/chat.js" defer></script> and this
-   draws its own button, panel and styles. It never touches the page's own markup. */
+/* The site assistant. Self-mounting: add <script src="/chat.js" defer></script>
+   and this draws its own button, panel and styles. It never touches the page. */
 (function () {
   'use strict';
   if (window.__maiChatLoaded) return;
   window.__maiChatLoaded = true;
 
+  /* One place for the name. Change this line to rename the assistant everywhere. */
+  var NAME = 'Personal AI';
+
   var CSS = '/chat.css';
-  var MARK = '<span class="mai-mark" aria-hidden="true"><svg viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="22" y="22" width="212" height="212" rx="64" stroke="currentColor" stroke-width="12"/><path d="M92 90h72l-72 76h72" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="192" cy="70" r="13" fill="currentColor"/></svg></span>';
+  var MARK = '<span class="mai-mark" aria-hidden="true"><svg viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    + '<rect x="22" y="22" width="212" height="212" rx="64" stroke="currentColor" stroke-width="12"/>'
+    + '<path d="M92 90h72l-72 76h72" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<circle cx="192" cy="70" r="13" fill="currentColor"/></svg></span>';
+  var MIC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'
+    + '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+
   var history = [];
   var busy = false;
   var ready = null;
+  var recorder = null;
+  var chunks = [];
 
   function el(tag, cls, html) {
     var n = document.createElement(tag);
@@ -27,21 +38,25 @@
       document.head.appendChild(link);
     }
 
-    var launch = el('button', '', MARK + '<span>Ask Maria</span>');
+    var launch = el('button', '', MARK + '<span>' + NAME + '</span>');
     launch.id = 'mai-launch';
     launch.type = 'button';
-    launch.setAttribute('aria-label', 'Open the chat assistant');
+    launch.setAttribute('aria-label', 'Open ' + NAME);
 
     var wrap = el('div');
     wrap.id = 'mai-wrap';
     wrap.setAttribute('role', 'dialog');
-    wrap.setAttribute('aria-label', 'Ask Maria');
+    wrap.setAttribute('aria-label', NAME);
     wrap.innerHTML =
       '<header>' + MARK +
-      '<span><span class="t">Ask Maria</span><br><span class="s">Built by Mohammed Zahir Siddiqui</span></span>' +
+      '<span><span class="t">' + NAME + '</span><br><span class="s">Built by Mohammed Zahir Siddiqui</span></span>' +
       '<button class="x" type="button" aria-label="Close the chat">&times;</button></header>' +
       '<div id="mai-log" role="log" aria-live="polite"></div>' +
-      '<form id="mai-form"><input id="mai-in" type="text" autocomplete="off" placeholder="Ask anything about the builds" aria-label="Your message"><button id="mai-send" type="submit">Send</button></form>';
+      '<form id="mai-form">' +
+        '<button id="mai-mic" type="button" aria-label="Speak instead of typing" title="Speak">' + MIC + '</button>' +
+        '<input id="mai-in" type="text" autocomplete="off" placeholder="Ask anything about the builds" aria-label="Your message">' +
+        '<button id="mai-send" type="submit">Send</button>' +
+      '</form>';
 
     document.body.appendChild(launch);
     document.body.appendChild(wrap);
@@ -50,6 +65,7 @@
     var form = wrap.querySelector('#mai-form');
     var input = wrap.querySelector('#mai-in');
     var send = wrap.querySelector('#mai-send');
+    var mic = wrap.querySelector('#mai-mic');
 
     function add(kind, text) {
       var m = el('div', 'mai-msg ' + kind, null);
@@ -68,10 +84,12 @@
     function close() {
       wrap.classList.remove('on');
       launch.style.display = '';
+      stopRecording(true);
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
     }
 
     function greet() {
-      add('ai', 'Hi. Ask me about Maria, the free build, or Sukhvaan. I am built by Mohammed Zahir Siddiqui, and he owns this whole site.');
+      add('ai', 'Hi. Ask me about Maria, the free build, or Sukhvaan. Tap the mic to talk, or type. I am built by Mohammed Zahir Siddiqui, and he owns this whole site.');
       if (ready === false) {
         add('note', 'The assistant is not switched on yet. Zahir turns it on from his admin area by pasting his own Gemini key, which is kept on a server and never in this page. Until then, message him on WhatsApp.');
       }
@@ -79,22 +97,31 @@
 
     fetch('/api/state', { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
-      .then(function (d) { ready = !!(d && d.chatReady); if (wrap.classList.contains('on') && ready === false && history.length === 0) greet(); })
+      .then(function (d) { ready = !!(d && d.chatReady); })
       .catch(function () { ready = false; });
 
     launch.addEventListener('click', open);
     wrap.querySelector('.x').addEventListener('click', close);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var text = input.value.trim();
+    function speak(text) {
+      if (!window.speechSynthesis || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-IN';
+        u.rate = 1.02;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function sendText(text, fromVoice) {
       if (!text || busy) return;
-      input.value = '';
       add('me', text);
       history.push({ role: 'user', text: text });
       busy = true;
       send.disabled = true;
+      mic.disabled = true;
       var pending = add('ai', '…');
 
       fetch('/api/chat', {
@@ -108,6 +135,7 @@
           if (res.status === 200 && res.d && res.d.ok) {
             pending.textContent = res.d.reply;
             history.push({ role: 'assistant', text: res.d.reply });
+            if (fromVoice) speak(res.d.reply);
           } else if (res.status === 503) {
             pending.className = 'mai-msg note';
             pending.textContent = 'The assistant is not switched on yet. Zahir turns it on from his admin area, and until then you can message him on WhatsApp.';
@@ -123,9 +151,92 @@
         .then(function () {
           busy = false;
           send.disabled = false;
+          mic.disabled = false;
           log.scrollTop = log.scrollHeight;
-          input.focus();
+          if (!fromVoice) input.focus();
         });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = input.value.trim();
+      if (!text || busy) return;
+      input.value = '';
+      sendText(text, false);
+    });
+
+    /* ---- the mic ---- */
+
+    function micMessage(text) { add('note', text); }
+
+    function stopRecording(silent) {
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+      mic.classList.remove('rec');
+      mic.setAttribute('aria-pressed', 'false');
+      if (silent) chunks = [];
+    }
+
+    function startRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        micMessage('This browser cannot record. Type instead, or use Chrome or Safari on your phone.');
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(function (stream) {
+          var type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].filter(function (t) {
+            return window.MediaRecorder.isTypeSupported && window.MediaRecorder.isTypeSupported(t);
+          })[0];
+          chunks = [];
+          recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+          recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+          recorder.onstop = function () {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            if (!chunks.length) return;
+            var blob = new Blob(chunks, { type: chunks[0].type || 'audio/webm' });
+            chunks = [];
+            transcribe(blob);
+          };
+          recorder.start();
+          mic.classList.add('rec');
+          mic.setAttribute('aria-pressed', 'true');
+          var hint = add('note', 'Listening… tap the mic again when you have finished.');
+          hint.id = 'mai-listening';
+          setTimeout(function () { if (recorder && recorder.state === 'recording') stopRecording(false); }, 20000);
+        })
+        .catch(function (err) {
+          var name = err && err.name ? err.name : '';
+          if (name === 'NotAllowedError' || name === 'SecurityError') {
+            micMessage('The microphone is blocked. Allow the mic for this site in your browser settings, then tap the mic again. You can always type instead.');
+          } else if (name === 'NotFoundError') {
+            micMessage('No microphone found on this device. You can type instead.');
+          } else {
+            micMessage('The microphone did not start. You can type instead.');
+          }
+          mic.classList.remove('rec');
+        });
+    }
+
+    function transcribe(blob) {
+      var listening = document.getElementById('mai-listening');
+      if (listening) listening.remove();
+      var thinking = add('note', 'Hearing you…');
+      fetch('/api/voice', { method: 'POST', headers: { 'content-type': blob.type || 'audio/webm' }, body: blob })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          thinking.remove();
+          if (d && d.ok && d.transcript) sendText(d.transcript, true);
+          else micMessage((d && d.error) || 'I did not catch that. Try again.');
+        })
+        .catch(function () {
+          thinking.remove();
+          micMessage('The recording did not reach the server. Try again.');
+        });
+    }
+
+    mic.addEventListener('click', function () {
+      if (busy) return;
+      if (recorder && recorder.state === 'recording') { stopRecording(false); return; }
+      startRecording();
     });
   }
 
