@@ -1610,7 +1610,7 @@ document.title = SITE.name + ' \u2014 AI developer, Mumbai';
     var vh=window.innerHeight||800;
     for(var i=pending.length-1;i>=0;i--){
       var r=pending[i].getBoundingClientRect();
-      if(r.top < vh*0.92 && r.bottom > -vh*0.6){ pending[i].classList.add('mpRin'); pending.splice(i,1); }
+      if(r.top < vh-24 && r.bottom > -vh*0.6){ pending[i].classList.add('mpRin'); pending.splice(i,1); }
     }
     if(!pending.length){
       window.removeEventListener('scroll',onScroll);
