@@ -46,6 +46,19 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .err{color:#ff9b8a;font-size:14px;margin:10px 0 0}
 html[data-theme="light"] .err{color:#a4261a}
 .ok{color:var(--ok)}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.num{border:1px solid var(--line);border-radius:12px;padding:12px}
+.num b{display:block;font-family:var(--display);font-size:26px;line-height:1.1}
+.num span{display:block;font-size:12px;color:var(--body);letter-spacing:.04em;margin-top:2px}
+.num em{display:block;font-size:12.5px;color:var(--body);font-style:normal;margin-top:6px}
+.chart{border:1px solid var(--line);border-radius:12px;padding:10px 8px 6px;color:var(--fg)}
+.chart svg{display:block;width:100%;height:auto}
+.sale{margin:16px 0 0;border-top:1px solid var(--line);padding-top:14px}
+.sale-row{display:flex;gap:8px;align-items:center}
+.sale-row select{flex:1;min-width:0;font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.entry{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:9px 0;font-size:14px}
+.entry:first-child{border-top:0}
+.entry button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--fg);cursor:pointer}
 .prod{border-top:1px solid var(--line);padding:16px 0}
 .prod:first-of-type{border-top:0;padding-top:0}
 .prod h3{margin:0;font-family:var(--display);font-size:20px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -95,13 +108,34 @@ html[data-theme="light"] .err{color:#a4261a}
   <!-- Control room -->
   <div id="room" hidden>
     <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-tab="files">Files</button>
+      <button role="tab" aria-selected="true" data-tab="numbers">Numbers</button>
+      <button role="tab" aria-selected="false" data-tab="files">Files</button>
       <button role="tab" aria-selected="false" data-tab="prices">Prices</button>
       <button role="tab" aria-selected="false" data-tab="key">AI key</button>
       <button role="tab" aria-selected="false" data-tab="pin">PIN</button>
     </div>
 
-    <section class="panel on" id="tab-files">
+    <section class="panel on" id="tab-numbers">
+      <h2>Numbers</h2>
+      <p class="hint">Downloads count themselves. Sales you record with one tap, because they happen on WhatsApp.</p>
+      <div id="num-totals" class="nums"></div>
+      <div id="num-chart" class="chart"></div>
+      <p class="note" id="num-legend"></p>
+      <div class="sale">
+        <label for="sale-product">Record a sale</label>
+        <div class="sale-row">
+          <select id="sale-product">
+            <option value="sukhvaan">Sukhvaan, 499</option>
+            <option value="basic">99 build</option>
+          </select>
+          <button class="btn" id="sale-add" type="button">Add one</button>
+        </div>
+        <p class="note" id="sale-note"></p>
+      </div>
+      <div id="num-recent"></div>
+    </section>
+
+    <section class="panel" id="tab-files">
       <h2>Files</h2>
       <p class="hint">One box per product. Upload the APK, replace it, or delete it. The download button on the site follows whatever is here.</p>
       <div id="products"></div>
@@ -202,11 +236,56 @@ function show(which) {
   else { $('#lock').hidden = false; $('#room').hidden = true; }
 }
 
+function money(n){ return '\u20b9' + Number(n).toLocaleString('en-IN'); }
+
+function drawChart(days) {
+  var W = 320, H = 120, pad = 6, n = days.length;
+  var max = 1;
+  days.forEach(function (d) { max = Math.max(max, d.free, d.basic, d.sukhvaan); });
+  function line(key, colour) {
+    var pts = days.map(function (d, i) {
+      var x = pad + i * (W - 2 * pad) / Math.max(1, n - 1);
+      var y = H - pad - (d[key] / max) * (H - 2 * pad);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    return '<polyline fill="none" stroke="' + colour + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + pts + '"/>';
+  }
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Last 30 days">'
+    + '<line x1="0" y1="' + (H - pad) + '" x2="' + W + '" y2="' + (H - pad) + '" stroke="currentColor" stroke-opacity=".18"/>'
+    + line('free', '#e9a96c') + line('sukhvaan', '#a06cff') + line('basic', '#7fd6a4')
+    + '</svg>';
+}
+
+async function loadStats() {
+  var r = await api('/api/admin/stats');
+  if (r.status !== 200) return;
+  var d = r.data;
+  var today = d.days[d.days.length - 1] || { free: 0, basic: 0, sukhvaan: 0 };
+  $('#num-totals').innerHTML = [
+    ['Free downloads', d.totals.free, 'today ' + today.free, ''],
+    ['Sukhvaan, ' + money(d.prices.sukhvaan), d.totals.sukhvaan, 'today ' + today.sukhvaan, money(d.revenue.sukhvaan) + ' in'],
+    ['\u20b999 build', d.totals.basic, 'today ' + today.basic, money(d.revenue.basic) + ' in'],
+    ['Revenue, both', '', '', money(d.revenue.basic + d.revenue.sukhvaan) + ' total']
+  ].map(function (c) {
+    return '<div class="num"><b>' + (c[1] === '' ? '&nbsp;' : c[1]) + '</b><span>' + c[0] + '</span>' + (c[2] ? '<em>' + c[2] + '</em>' : '') + (c[3] ? '<em>' + c[3] + '</em>' : '') + '</div>';
+  }).join('');
+  $('#num-chart').innerHTML = drawChart(d.days);
+  $('#num-legend').innerHTML = 'Last 30 days: <span style="color:#e9a96c">free downloads</span> \u00b7 <span style="color:#a06cff">Sukhvaan</span> \u00b7 <span style="color:#7fd6a4">\u20b999</span>';
+  $('#num-recent').innerHTML = d.recent.length
+    ? '<h3 style="font-family:var(--display);font-size:18px;margin:18px 0 6px">Recent sales</h3>' + d.recent.map(function (e) {
+        var label = e.product === 'sukhvaan' ? 'Sukhvaan' : '\u20b999 build';
+        var when = new Date(e.ts).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        return '<div class="entry"><span>' + label + ' \u00b7 ' + when + '</span><button data-undo="' + e.id + '">Undo</button></div>';
+      }).join('')
+    : '';
+}
+
 async function load() {
   const { status, data } = await api('/api/admin/state');
   if (status === 401) { show('lock'); return; }
   state = data;
   chips(); products(); show('room');
+  await loadStats();
   $('#price').value = state.prices?.sukhvaan ?? 499;
   $('#price-note').textContent = `Maria stays free. Sukhvaan is ₹${state.prices?.sukhvaan ?? 499} on the site.`;
   $('#key-note').textContent = state.keySaved ? 'A key is saved. This page cannot show it.' : 'No key saved yet.';
@@ -294,6 +373,25 @@ document.addEventListener('click', async (e) => {
     if (status === 200) await load();
     else msg.textContent = data?.error || 'Could not delete';
   }
+});
+
+$('#sale-add').addEventListener('click', async () => {
+  var product = $('#sale-product').value;
+  var r = await api('/api/admin/sale', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product: product })
+  });
+  $('#sale-note').textContent = r.status === 200 ? 'Added one.' : ((r.data && r.data.error) || 'Could not add that');
+  $('#sale-note').className = 'note' + (r.status === 200 ? ' ok' : '');
+  await loadStats();
+});
+
+document.addEventListener('click', async (e) => {
+  var b = e.target.closest('[data-undo]');
+  if (!b) return;
+  var r = await api('/api/admin/sale?id=' + encodeURIComponent(b.dataset.undo), { method: 'DELETE' });
+  $('#sale-note').textContent = r.status === 200 ? 'Removed that entry.' : ((r.data && r.data.error) || 'Could not remove it');
+  $('#sale-note').className = 'note' + (r.status === 200 ? ' ok' : '');
+  await loadStats();
 });
 
 $('#price-form').addEventListener('submit', async (e) => {
