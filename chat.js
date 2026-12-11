@@ -52,11 +52,16 @@
       '<span><span class="t">' + NAME + '</span><br><span class="s">Built by Mohammed Zahir Siddiqui</span></span>' +
       '<button class="x" type="button" aria-label="Close the chat">&times;</button></header>' +
       '<div id="mai-log" role="log" aria-live="polite"></div>' +
-      '<form id="mai-form">' +
-        '<button id="mai-mic" type="button" aria-label="Speak instead of typing" title="Speak">' + MIC + '</button>' +
-        '<input id="mai-in" type="text" autocomplete="off" placeholder="Ask anything about the builds" aria-label="Your message">' +
-        '<button id="mai-send" type="submit">Send</button>' +
-      '</form>';
+      '<div id="mai-foot">' +
+        '<form id="mai-form">' +
+          '<input id="mai-in" type="text" autocomplete="off" placeholder="Or type your question" aria-label="Your message">' +
+          '<button id="mai-send" type="submit">Send</button>' +
+        '</form>' +
+        '<div id="mai-switch">' +
+          '<button id="mai-mic" type="button" aria-pressed="false" aria-label="Talk to ' + NAME + '">' + MIC + '</button>' +
+          '<span id="mai-state" aria-live="polite">Tap to speak</span>' +
+        '</div>' +
+      '</div>';
 
     document.body.appendChild(launch);
     document.body.appendChild(wrap);
@@ -66,6 +71,37 @@
     var input = wrap.querySelector('#mai-in');
     var send = wrap.querySelector('#mai-send');
     var mic = wrap.querySelector('#mai-mic');
+    var stateLabel = wrap.querySelector('#mai-state');
+    var greetedAloud = false;
+    var speakWarned = false;
+
+    function setState(text, mode) {
+      stateLabel.textContent = text;
+      stateLabel.className = mode || '';
+      mic.setAttribute('data-mode', mode || 'idle');
+    }
+
+    function canSpeak() { return !!window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function'; }
+
+    function speak(text, done) {
+      if (!canSpeak()) {
+        if (!speakWarned) {
+          speakWarned = true;
+          add('note', 'This browser cannot speak replies out loud, so they will appear as text here. The iPhone and Android browsers can.');
+        }
+        if (done) done();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-IN';
+        u.rate = 1.02;
+        u.onend = function () { if (done) done(); };
+        u.onerror = function () { if (done) done(); };
+        window.speechSynthesis.speak(u);
+      } catch (e) { if (done) done(); }
+    }
 
     function add(kind, text) {
       var m = el('div', 'mai-msg ' + kind, null);
@@ -104,17 +140,6 @@
     wrap.querySelector('.x').addEventListener('click', close);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
-    function speak(text) {
-      if (!window.speechSynthesis || !text) return;
-      try {
-        window.speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = 'en-IN';
-        u.rate = 1.02;
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
-    }
-
     function sendText(text, fromVoice) {
       if (!text || busy) return;
       add('me', text);
@@ -135,7 +160,7 @@
           if (res.status === 200 && res.d && res.d.ok) {
             pending.textContent = res.d.reply;
             history.push({ role: 'assistant', text: res.d.reply });
-            if (fromVoice) speak(res.d.reply);
+            if (fromVoice) { setState('Answering…', 'speaking'); speak(res.d.reply, function () { setState('Tap to speak', 'idle'); }); }
           } else if (res.status === 503) {
             pending.className = 'mai-msg note';
             pending.textContent = 'The assistant is not switched on yet. Zahir turns it on from his admin area, and until then you can message him on WhatsApp.';
@@ -173,6 +198,8 @@
       if (recorder && recorder.state !== 'inactive') recorder.stop();
       mic.classList.remove('rec');
       mic.setAttribute('aria-pressed', 'false');
+      if (!silent) setState('Sending…', 'sending');
+      else setState('Tap to speak', 'idle');
       if (silent) chunks = [];
     }
 
@@ -199,6 +226,7 @@
           recorder.start();
           mic.classList.add('rec');
           mic.setAttribute('aria-pressed', 'true');
+          setState('Listening… tap to stop', 'listening');
           var hint = add('note', 'Listening… tap the mic again when you have finished.');
           hint.id = 'mai-listening';
           setTimeout(function () { if (recorder && recorder.state === 'recording') stopRecording(false); }, 20000);
@@ -213,6 +241,7 @@
             micMessage('The microphone did not start. You can type instead.');
           }
           mic.classList.remove('rec');
+          setState('Tap to speak', 'idle');
         });
     }
 
@@ -230,12 +259,21 @@
         .catch(function () {
           thinking.remove();
           micMessage('The recording did not reach the server. Try again.');
+          setState('Tap to speak', 'idle');
         });
     }
 
     mic.addEventListener('click', function () {
       if (busy) return;
       if (recorder && recorder.state === 'recording') { stopRecording(false); return; }
+      if (!greetedAloud) {
+        greetedAloud = true;
+        setState('One moment…', 'speaking');
+        speak('Welcome to Mohammed Zahir Siddiqui\u2019s website. I am his assistant. Just speak, and I will answer.', function () {
+          startRecording();
+        });
+        return;
+      }
       startRecording();
     });
   }
