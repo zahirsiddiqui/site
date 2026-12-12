@@ -1,5 +1,5 @@
 // The Ask Maira chat. The key lives in KV and is only ever used here, server side.
-import { bad, json, geminiGenerate, CHAT_MODELS } from './_lib.js';
+import { bad, json, geminiGenerate, CHAT_MODELS, rateLimit, aiBudget, clientIp } from './_lib.js';
 
 const MODEL = 'gemini-3.8-flash';
 
@@ -24,6 +24,12 @@ HOW TO ANSWER: two or three sentences at most. Plain words, no hype. Never inven
 
 
 export async function onRequestPost({ request, env }) {
+  /* This endpoint spends his own Gemini allowance, so it is metered before anything
+     else happens: a fixed number of calls per connection per hour, and a hard
+     ceiling for the whole site per day. */
+  if (!(await rateLimit(env, 'chat', clientIp(request), 40))) {
+    return json({ ok: false, error: 'too many requests from this connection, try again in an hour' }, 429);
+  }
   const key = await env.STORE.get('key');
   if (!key) return json({ ok: false, error: 'not switched on yet' }, 503);
 
@@ -37,6 +43,10 @@ export async function onRequestPost({ request, env }) {
   const contents = incoming
     .filter((m) => m && typeof m.text === 'string' && m.text.trim())
     .map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.text).slice(0, 4000) }] }));
+
+  if (!(await aiBudget(env))) {
+    return json({ ok: false, error: 'the assistant has reached its daily limit, try again tomorrow' }, 429);
+  }
 
   const out = await geminiGenerate(key, {
     systemInstruction: { parts: [{ text: system }] },
