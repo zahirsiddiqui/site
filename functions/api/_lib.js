@@ -3,10 +3,19 @@
 
 const enc = new TextEncoder();
 
+/* Headers every JSON response carries. The _headers file covers the static pages,
+   not the functions, so the same hardening is added here. */
+export const SEC = {
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'x-frame-options': 'SAMEORIGIN',
+  'strict-transport-security': 'max-age=31536000',
+};
+
 export const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers },
+    headers: { ...SEC, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers },
   });
 
 export const bad = (error, status = 400) => json({ ok: false, error }, status);
@@ -38,22 +47,43 @@ export function getCookie(req, name) {
 
 const SESSION_DAYS = 30;
 
+/* The session secret comes from the environment and nowhere else. This file is in a
+   public repository, so a hardcoded fallback would be a published signing key: with
+   it anyone could mint an admin session and skip the passphrase. If the secret is
+   missing we refuse to issue or accept sessions and say so, instead of quietly
+   falling back to something an attacker already knows. */
+function sessionSecret(env) {
+  const s = env && env.SESSION_SECRET;
+  return typeof s === 'string' && s.length > 0 ? s : null;
+}
+
+export function serverReady(env) {
+  return sessionSecret(env) !== null;
+}
+
+const NOT_READY = 'server is not configured: SESSION_SECRET is missing';
+
 export async function newSession(env) {
+  const secret = sessionSecret(env);
+  if (!secret) throw new Error(NOT_READY);
   const exp = Date.now() + SESSION_DAYS * 864e5;
-  const sig = await hmac(env.SESSION_SECRET || 'dev-only', String(exp));
+  const sig = await hmac(secret, String(exp));
   return `${exp}.${sig}`;
 }
 
 export async function hasSession(req, env) {
+  const secret = sessionSecret(env);
+  if (!secret) return false;
   const raw = getCookie(req, 'mai_session');
   if (!raw) return false;
   const [exp, sig] = raw.split('.');
   if (!exp || !sig || Number(exp) < Date.now()) return false;
-  return (await hmac(env.SESSION_SECRET || 'dev-only', exp)) === sig;
+  return (await hmac(secret, exp)) === sig;
 }
 
 // Returns a Response when locked, or null when the caller may continue.
 export async function locked(req, env) {
+  if (!serverReady(env)) return bad(NOT_READY, 500);
   return (await hasSession(req, env)) ? null : bad('locked', 401);
 }
 
@@ -71,11 +101,12 @@ export async function kvGet(env, key, fallback = null) {
 
 export const kvPut = (env, key, obj) => env.STORE.put(key, JSON.stringify(obj));
 
-/* The PIN. The free Workers plan allows 10ms of CPU per request, which rules out a
-   slow key-derivation function: PBKDF2 at a useful iteration count blows the limit
-   and the login fails. So: salted SHA-256, compared in constant time, and a hard
-   rate limit on attempts. A 6-digit PIN is brute-forceable offline whatever we do
-   here, so the rate limit is the real defence, not the hash. */
+/* The passphrase. The free Workers plan allows 10ms of CPU per request, which rules
+   out a slow key-derivation function: PBKDF2 at a useful iteration count blows the
+   limit and the login fails. So: salted SHA-256, compared in constant time, and a
+   hard rate limit on attempts. The rate limit is the real defence, not the hash.
+   The salt+digest shape is unchanged from the first version, so a passphrase saved
+   before this change still verifies exactly as it did. */
 export async function hashPin(pin, salt) {
   return sha256hex(`${salt}:${pin}`);
 }
@@ -96,6 +127,53 @@ export async function allowAttempt(env, ip, limit = 8) {
 }
 
 export const clientIp = (req) => req.headers.get('cf-connecting-ip') || 'unknown';
+
+/* A named fixed-window counter. Used to keep the public AI endpoints from being
+   turned into somebody else's free API. A KV hiccup lets the request through: a
+   broken counter must not take the site down. */
+export async function rateLimit(env, name, id, limit, windowSeconds = 3600) {
+  const bucket = Math.floor(Date.now() / (windowSeconds * 1000));
+  const key = `rl:${name}:${id}:${bucket}`;
+  try {
+    const n = Number((await env.STORE.get(key)) || 0) + 1;
+    await env.STORE.put(key, String(n), { expirationTtl: windowSeconds + 300 });
+    return n <= limit;
+  } catch {
+    return true;
+  }
+}
+
+/* A ceiling on AI calls per day for the whole site, so even a patient abuser cannot
+   drain the free Gemini allowance and leave the real visitors with nothing. */
+export async function aiBudget(env) {
+  const limit = Number(env.AI_DAILY_CAP || 1000);
+  const day = new Date().toISOString().slice(0, 10);
+  const key = `ai:day:${day}`;
+  try {
+    const n = Number((await env.STORE.get(key)) || 0);
+    if (n >= limit) return false;
+    await env.STORE.put(key, String(n + 1), { expirationTtl: 60 * 60 * 48 });
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+/* The passphrase rules, in one place so the panel and the API agree.
+   At least ten characters, letters and numbers both required, symbols welcome,
+   digits alone not enough. */
+export const MIN_PASSPHRASE = 10;
+export const MAX_PASSPHRASE = 64;
+
+export function passphraseProblem(value) {
+  const s = String(value == null ? '' : value);
+  if (s.length < MIN_PASSPHRASE) return `Use at least ${MIN_PASSPHRASE} characters.`;
+  if (s.length > MAX_PASSPHRASE) return `Keep it to ${MAX_PASSPHRASE} characters or fewer.`;
+  if (!/[A-Za-z]/.test(s)) return 'Include at least one letter, not just digits.';
+  if (!/[0-9]/.test(s)) return 'Include at least one number.';
+  if (/^\s|\s$/.test(s)) return 'Do not start or end with a space.';
+  return null;
+}
 
 // ---- GitHub Releases (the file host). No card, no storage bill. ----
 
