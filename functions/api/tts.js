@@ -1,6 +1,6 @@
 // Speech for the answers, from Gemini's own voice models, never the device voice.
 // The key stays here. Identical text is cached so a repeat question is not billed twice.
-import { bad, json, sha256hex, rateLimit, aiBudget, clientIp, SEC } from './_lib.js';
+import { bad, json, sha256hex, rateLimit, aiBudget, clientIp, SEC, friendlyAiError } from './_lib.js';
 
 const MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
 const VOICE = 'Aoede';           // warm, unhurried; handles Hindi words inside English
@@ -78,7 +78,7 @@ export async function onRequestPost({ request, env }) {
     if (res && res.ok) break;
   }
 
-  if (!res || !res.ok) return json({ ok: false, error: lastError }, lastStatus === 429 ? 429 : 502);
+  if (!res || !res.ok) return json({ ok: false, error: friendlyAiError(lastError, 'the voice could not be made just now') }, lastStatus === 429 ? 429 : 502);
 
   const part = (data?.candidates?.[0]?.content?.parts || []).find((p) => p.inlineData || p.inline_data);
   const inline = part?.inlineData || part?.inline_data;

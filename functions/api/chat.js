@@ -1,5 +1,5 @@
 // The Ask Maira chat. The key lives in KV and is only ever used here, server side.
-import { bad, json, geminiGenerate, CHAT_MODELS, rateLimit, aiBudget, clientIp } from './_lib.js';
+import { bad, json, geminiGenerate, CHAT_MODELS, rateLimit, aiBudget, clientIp, friendlyAiError } from './_lib.js';
 
 const MODEL = 'gemini-3.8-flash';
 
@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env }) {
       thinkingConfig: { thinkingBudget: 0 },
     },
   });
-  if (!out.ok) return json({ ok: false, error: out.message }, 502);
+  if (!out.ok) return json({ ok: false, error: friendlyAiError(out.message) }, 502);
   const data = out.data;
   const reply = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
   if (!reply) return json({ ok: false, error: 'empty reply' }, 502);

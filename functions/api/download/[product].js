@@ -1,9 +1,16 @@
 // The public download: count the hit, then hand the file over.
-import { bad, readFiles, release, PRODUCTS } from '../_lib.js';
+import { bad, readFiles, release, PRODUCTS, locked } from '../_lib.js';
 
-export async function onRequestGet({ env, params }) {
+export async function onRequestGet({ request, env, params }) {
   const product = params.product;
   if (!PRODUCTS.includes(product)) return bad('unknown product', 404);
+
+  /* Only the free build is public. A paid build that is uploaded here must not be
+     downloadable by anyone who guesses the URL, so it needs his session. */
+  if (product !== 'free') {
+    const gate = await locked(request, env);
+    if (gate) return bad('not found', 404);
+  }
   const files = await readFiles(env);
   let file = files[product];
 

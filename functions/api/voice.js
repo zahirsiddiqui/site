@@ -1,6 +1,6 @@
 // Voice. The browser records a short clip, this function turns it into text with
 // his own key (which never leaves the server), and the page then asks /api/chat.
-import { bad, json, geminiGenerate, rateLimit, aiBudget, clientIp } from './_lib.js';
+import { bad, json, geminiGenerate, rateLimit, aiBudget, clientIp, friendlyAiError } from './_lib.js';
 
 const MODEL = 'gemini-3.8-flash';
 const MAX = 8 * 1024 * 1024;
@@ -44,7 +44,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const out = await geminiGenerate(key, body);
-  if (!out.ok) return json({ ok: false, error: out.message }, 502);
+  if (!out.ok) return json({ ok: false, error: friendlyAiError(out.message, 'I did not catch that. Try again.') }, 502);
   const data = out.data;
 
   const text = (data?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join(' ').trim();

@@ -129,18 +129,47 @@ export async function allowAttempt(env, ip, limit = 8) {
 export const clientIp = (req) => req.headers.get('cf-connecting-ip') || 'unknown';
 
 /* A named fixed-window counter. Used to keep the public AI endpoints from being
-   turned into somebody else's free API. A KV hiccup lets the request through: a
-   broken counter must not take the site down. */
+   turned into somebody else's free API.
+
+   Two counters, because one was not enough. KV is the durable global one, but a KV
+   write can take up to a minute to be visible to the next read, so a burst of calls
+   all read the same old number and sail past the limit. Measured: 44 calls in 29
+   seconds all got through a 40/hour limit. So each call first bumps a counter in the
+   data centre's own cache, which is immediately consistent for the next request that
+   lands there, and only then the KV one. Either saying stop means stop. If both
+   mechanisms fail, the call is allowed: a broken counter must not take the site down. */
+async function bumpInDataCentre(key, windowSeconds) {
+  try {
+    if (typeof caches === 'undefined' || !caches.default) return null;
+    const cache = caches.default;
+    const cacheKey = new Request(`https://rate-limit.internal/${encodeURIComponent(key)}`);
+    const hit = await cache.match(cacheKey);
+    const n = hit ? Number(await hit.text()) || 0 : 0;
+    const next = n + 1;
+    await cache.put(cacheKey, new Response(String(next), {
+      headers: { 'cache-control': `max-age=${windowSeconds}` },
+    }));
+    return next;
+  } catch {
+    return null;
+  }
+}
+
 export async function rateLimit(env, name, id, limit, windowSeconds = 3600) {
   const bucket = Math.floor(Date.now() / (windowSeconds * 1000));
   const key = `rl:${name}:${id}:${bucket}`;
+
+  const local = await bumpInDataCentre(key, windowSeconds);
+  if (local !== null && local > limit) return false;
+
   try {
     const n = Number((await env.STORE.get(key)) || 0) + 1;
     await env.STORE.put(key, String(n), { expirationTtl: windowSeconds + 300 });
-    return n <= limit;
+    if (n > limit) return false;
   } catch {
-    return true;
+    // KV unavailable: the data-centre counter above already did its job.
   }
+  return local === null ? true : local <= limit;
 }
 
 /* A ceiling on AI calls per day for the whole site, so even a patient abuser cannot
@@ -157,6 +186,16 @@ export async function aiBudget(env) {
   } catch {
     return true;
   }
+}
+
+/* Upstream errors stay in the log. A visitor gets a plain sentence instead of
+   Google's internal wording, which used to be handed straight to the browser. */
+export function friendlyAiError(upstream, fallback = 'the assistant could not answer just now') {
+  const m = String(upstream || '');
+  if (/quota|exceeded|rate limit|resource_exhausted/i.test(m)) {
+    return 'the assistant has used up its free allowance for today, it comes back tomorrow';
+  }
+  return fallback;
 }
 
 /* The passphrase rules, in one place so the panel and the API agree.
