@@ -87,7 +87,7 @@ html[data-theme="light"] .err{color:#a4261a}
   <p class="sub">Files, prices and the AI key, in one place. Locked behind a PIN only you set. The PIN is checked on the server and is never shown again, not to you and not to anyone.</p>
 
   <div class="chips" id="chips">
-    <span class="chip" id="c-pin"><i></i>PIN not set</span>
+    <span class="chip" id="c-pin"><i></i>Passphrase not set</span>
     <span class="chip" id="c-store"><i></i>Files: GitHub</span>
     <span class="chip" id="c-key"><i></i>AI key not saved</span>
     <span class="chip" id="c-voice"><i></i>Voice: needs the AI key</span>
@@ -95,11 +95,11 @@ html[data-theme="light"] .err{color:#a4261a}
 
   <!-- Lock screen -->
   <section class="panel on lock" id="lock" aria-label="Unlock">
-    <h2 id="lock-title">Enter your PIN</h2>
-    <p class="hint" id="lock-hint">Six digits is plenty. You will use it every time you open this page.</p>
+    <h2 id="lock-title">Enter your passphrase</h2>
+    <p class="hint" id="lock-hint">At least 10 characters, with letters and numbers. Letters are case sensitive.</p>
     <form id="lock-form" class="row">
-      <div><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" required></div>
-      <div id="confirm-wrap" hidden><label for="pin2">Confirm PIN</label><input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8"></div>
+      <div><label for="pin">Passphrase</label><input id="pin" type="password" autocomplete="current-password" maxlength="64" spellcheck="false" required></div>
+      <div id="confirm-wrap" hidden><label for="pin2">Confirm passphrase</label><input id="pin2" type="password" autocomplete="new-password" maxlength="64" spellcheck="false"></div>
       <div><button class="btn" id="lock-btn" type="submit">Unlock</button></div>
       <p class="err" id="lock-err" hidden></p>
     </form>
@@ -112,7 +112,7 @@ html[data-theme="light"] .err{color:#a4261a}
       <button role="tab" aria-selected="false" data-tab="files">Files</button>
       <button role="tab" aria-selected="false" data-tab="prices">Prices</button>
       <button role="tab" aria-selected="false" data-tab="key">AI key</button>
-      <button role="tab" aria-selected="false" data-tab="pin">PIN</button>
+      <button role="tab" aria-selected="false" data-tab="pin">Passphrase</button>
     </div>
 
     <section class="panel on" id="tab-numbers">
@@ -172,13 +172,14 @@ html[data-theme="light"] .err{color:#a4261a}
     </section>
 
     <section class="panel" id="tab-pin">
-      <h2>PIN</h2>
-      <p class="hint">Change the PIN. You will need the current one.</p>
+      <h2>Passphrase</h2>
+      <p class="hint">Change the passphrase that opens this page. Ten characters or more, with at least one letter and one number. Symbols and spaces are fine. You will need the current one.</p>
       <form id="change-form" class="row">
-        <div><label for="cur">Current PIN</label><input id="cur" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password"></div>
-        <div><label for="new">New PIN</label><input id="new" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
-        <div><label for="new2">Confirm new PIN</label><input id="new2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></div>
-        <div><button class="btn" type="submit">Change PIN</button></div>
+        <div><label for="cur">Current passphrase</label><input id="cur" type="password" maxlength="64" autocomplete="current-password" spellcheck="false"></div>
+        <div><label for="new">New passphrase</label><input id="new" type="password" maxlength="64" autocomplete="new-password" spellcheck="false"></div>
+        <div><label for="new2">Confirm new passphrase</label><input id="new2" type="password" maxlength="64" autocomplete="new-password" spellcheck="false"></div>
+        <div><button class="btn" type="submit">Change passphrase</button></div>
+        <p class="note">Pick something you will remember: a name and a number together is fine, for example. Nothing is ever shown back to you, so write it somewhere safe.</p>
         <p class="err" id="pin-err" hidden></p>
       </form>
       <p class="note"><button class="btn ghost small" id="signout" type="button">Lock this page</button></p>
@@ -203,7 +204,7 @@ let state = null;
 function chips() {
   const pinOk = state?.pinSet;
   $('#c-pin').className = 'chip' + (pinOk ? ' ok' : '');
-  $('#c-pin').innerHTML = `<i></i>PIN ${pinOk ? 'set' : 'not set'}`;
+  $('#c-pin').innerHTML = `<i></i>Passphrase ${pinOk ? 'set' : 'not set'}`;
   $('#c-store').className = 'chip ok';
   $('#c-store').innerHTML = '<i></i>Files: GitHub release';
   $('#c-key').className = 'chip' + (state?.keySaved ? ' ok' : '');
@@ -304,10 +305,10 @@ async function boot() {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin: 'x' })
   });
   if (probe.status === 409) {
-    $('#lock-title').textContent = 'Set your PIN';
-    $('#lock-hint').textContent = 'First run. Choose a PIN you will remember. It is stored as a hash on the server and never shown again.';
+    $('#lock-title').textContent = 'Set your passphrase';
+    $('#lock-hint').textContent = 'First run. Choose a passphrase you will remember: at least 10 characters, with letters and numbers. It is stored as a hash on the server and never shown again.';
     $('#confirm-wrap').hidden = false;
-    $('#lock-btn').textContent = 'Save PIN and open';
+    $('#lock-btn').textContent = 'Save passphrase and open';
     $('#lock-form').dataset.mode = 'set';
   } else {
     $('#lock-form').dataset.mode = 'login';
@@ -326,7 +327,7 @@ $('#lock-form').addEventListener('submit', async (e) => {
   const { status, data } = await api(mode === 'set' ? '/api/admin/pin' : '/api/admin/login', {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload)
   });
-  if (status !== 200) { err.textContent = data?.error || 'That did not work'; err.hidden = false; return; }
+  if (status !== 200) { err.textContent = (data && data.error) || 'That did not work'; err.hidden = false; return; }
   $('#pin').value = ''; $('#pin2').value = '';
   await load();
 });
@@ -446,7 +447,7 @@ $('#change-form').addEventListener('submit', async (e) => {
   });
   if (status !== 200) { err.textContent = data?.error || 'Could not change the PIN'; err.hidden = false; return; }
   $('#cur').value = $('#new').value = $('#new2').value = '';
-  err.textContent = 'PIN changed.';
+  err.textContent = 'Passphrase changed.';
   err.className = 'note ok'; err.hidden = false;
 });
 
