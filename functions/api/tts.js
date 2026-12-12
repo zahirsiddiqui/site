@@ -1,6 +1,6 @@
 // Speech for the answers, from Gemini's own voice models, never the device voice.
 // The key stays here. Identical text is cached so a repeat question is not billed twice.
-import { bad, json, sha256hex } from './_lib.js';
+import { bad, json, sha256hex, rateLimit, aiBudget, clientIp, SEC } from './_lib.js';
 
 const MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
 const VOICE = 'Aoede';           // warm, unhurried; handles Hindi words inside English
@@ -25,6 +25,9 @@ function b64ToBytes(b64) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!(await rateLimit(env, 'tts', clientIp(request), 80))) {
+    return json({ ok: false, error: 'too many requests from this connection, try again in an hour' }, 429);
+  }
   const key = await env.STORE.get('key');
   if (!key) return json({ ok: false, error: 'not switched on yet' }, 503);
 
@@ -36,7 +39,7 @@ export async function onRequestPost({ request, env }) {
   const cached = await env.STORE.get(cacheKey);
   if (cached) {
     const bytes = b64ToBytes(cached);
-    return new Response(bytes, { headers: { 'content-type': 'audio/wav', 'cache-control': 'private, max-age=86400' } });
+    return new Response(bytes, { headers: { ...SEC, 'content-type': 'audio/wav', 'cache-control': 'private, max-age=86400' } });
   }
 
   /* Speak Hindi as Hindi, not Devanagari read in an English accent. */
@@ -53,6 +56,10 @@ export async function onRequestPost({ request, env }) {
       },
     },
   });
+
+  if (!(await aiBudget(env))) {
+    return json({ ok: false, error: 'the assistant has reached its daily limit, try again tomorrow' }, 429);
+  }
 
   let res = null, data = null, lastError = 'no voice model answered', lastStatus = 502;
   for (const model of MODELS) {
@@ -97,5 +104,5 @@ export async function onRequestPost({ request, env }) {
     await env.STORE.put(cacheKey, btoa(bin), { expirationTtl: 60 * 60 * 24 * 30 });
   } catch {}
 
-  return new Response(wav, { headers: { 'content-type': 'audio/wav', 'cache-control': 'private, max-age=86400' } });
+  return new Response(wav, { headers: { ...SEC, 'content-type': 'audio/wav', 'cache-control': 'private, max-age=86400' } });
 }
