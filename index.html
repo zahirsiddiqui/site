@@ -1061,13 +1061,109 @@ html[data-theme="light"] .apps .app.free{background:linear-gradient(158deg,#fff,
 .apps .app.paid .upi figcaption{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;white-space:nowrap}
 .apps .app.paid .upi .upi-id{margin:0}
 </style>
+<style id="games">
+/* ---------- My games: MYTHORA, live on Google Play ---------- */
+.games{padding:clamp(30px,5vw,74px) 0 clamp(26px,4vw,54px);position:relative}
+.games header{display:grid;gap:12px;max-width:720px;margin-bottom:clamp(22px,3.4vw,38px)}
+.game{position:relative;isolation:isolate;border:1px solid var(--line);border-radius:26px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(247,240,231,.06),rgba(247,240,231,.018));
+  box-shadow:0 60px 100px -80px #000,inset 0 1px 0 rgba(255,255,255,.07);
+  transition:border-color .4s,box-shadow .4s}
+.game:hover{border-color:rgba(233,152,84,.3)}
+.game::before{content:'';position:absolute;z-index:-1;inset:-12% -6% auto -6%;height:58%;pointer-events:none;
+  background:radial-gradient(56% 60% at 26% 46%,rgba(178,110,255,.3),transparent 72%),
+             radial-gradient(50% 54% at 80% 34%,rgba(255,170,100,.2),transparent 74%);
+  filter:blur(26px)}
+.game-art{position:relative;aspect-ratio:1080/400;overflow:hidden;background:#120a18}
+.game-art img{width:100%;height:100%;object-fit:cover;object-position:50% 46%;
+  transform:scale(1.015);transition:transform 1.2s cubic-bezier(.22,.7,.25,1)}
+.game:hover .game-art img{transform:scale(1.055)}
+.game-art::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(12,9,8,0) 46%,rgba(12,9,8,.42) 78%,rgba(12,9,8,.9) 99%)}
+.game-badge{position:absolute;z-index:2;top:clamp(11px,1.8vw,18px);left:clamp(11px,1.8vw,18px);margin:0;
+  display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;
+  background:rgba(12,9,8,.6);border:1px solid rgba(247,240,231,.24);backdrop-filter:blur(10px);
+  font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(247,240,231,.9)}
+.game-badge i{width:6px;height:6px;border-radius:50%;background:#5fe08a;box-shadow:0 0 10px rgba(95,224,138,.9)}
+.game-head{position:relative;z-index:2;display:flex;align-items:center;gap:clamp(12px,1.8vw,18px);
+  padding:0 clamp(16px,3vw,34px)}
+.game-icon{flex:none;margin-top:calc(-1 * clamp(18px,2.6vw,30px));
+  width:clamp(62px,9.4vw,88px);height:clamp(62px,9.4vw,88px);border-radius:21%;
+  border:1px solid rgba(247,240,231,.34);
+  box-shadow:0 20px 42px -16px rgba(178,110,255,.85),0 0 0 5px rgba(12,9,8,.6)}
+.game-titles{min-width:0;padding-bottom:2px}
+.game-name{margin:0;font-family:var(--display);font-weight:400;text-transform:uppercase;
+  font-size:clamp(28px,4.6vw,50px);line-height:.92;letter-spacing:-.02em;
+  background:linear-gradient(176deg,#fff7ea 4%,#ffd9a8 42%,#e9a96c 76%,#c07a3f 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 26px rgba(233,152,84,.3))}
+.game-kind{margin:5px 0 0;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.game-body{position:relative;display:grid;gap:clamp(16px,2.2vw,24px) clamp(20px,3vw,36px);
+  grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);
+  grid-template-areas:"copy foot" "shots shots";align-items:start;
+  padding:clamp(16px,2.4vw,24px) clamp(16px,3vw,34px) clamp(22px,3.2vw,36px)}
+.game-copy{grid-area:copy;min-width:0}
+.game-foot{grid-area:foot;display:grid;gap:clamp(14px,2vw,18px);min-width:0}
+.game-line{margin:0;font-size:clamp(14.5px,1.5vw,16.5px);line-height:1.6;color:var(--body);max-width:44ch}
+.game-line b{color:var(--fg);font-weight:600}
+.game-shots{grid-area:shots;display:grid;gap:10px;grid-template-columns:1fr 1fr;align-items:start;min-width:0;margin-top:clamp(4px,1vw,10px)}
+.game-shot{margin:0;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#150d1c}
+.game-shot img{width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;display:block;
+  transition:transform .8s cubic-bezier(.22,.7,.25,1)}
+.game-shot:hover img{transform:scale(1.05)}
+.game-shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 7px;font-size:9px;
+  letter-spacing:.14em;text-transform:uppercase;color:rgba(247,240,231,.84);
+  background:linear-gradient(180deg,transparent,rgba(8,5,10,.82))}
+.game-stats{display:flex;flex-wrap:wrap;gap:clamp(16px,3.4vw,40px);margin:0;padding:14px 0 0;list-style:none;
+  border-top:1px solid var(--line)}
+.game-stats li{display:grid;gap:3px}
+.game-stats b{font-family:var(--display);font-weight:400;font-size:clamp(23px,3vw,32px);line-height:1;color:var(--fg);letter-spacing:-.02em}
+.game-stats span{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.game-cta{display:grid;gap:10px;justify-items:start}
+.btn.play{gap:10px;padding:14px 22px;border-radius:999px;background:var(--btn-bg);color:var(--btn-fg);
+  font-size:14px;font-weight:600;box-shadow:0 18px 36px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.play svg{width:15px;height:15px;flex:none}
+.btn.play:hover{filter:brightness(1.05)}
+html[data-theme="light"] .game{background:linear-gradient(180deg,#fffdf8,#f6e9d6);border-color:rgba(26,20,16,.18);
+  box-shadow:0 16px 34px -26px rgba(74,45,20,.55),0 1px 0 rgba(255,255,255,.95) inset}
+html[data-theme="light"] .game:hover{border-color:rgba(176,96,31,.32)}
+html[data-theme="light"] .game::before{opacity:.42}
+html[data-theme="light"] .game-icon{box-shadow:0 20px 42px -18px rgba(74,45,20,.6),0 0 0 5px #f8f0e4}
+html[data-theme="light"] .game-shot{border-color:rgba(26,20,16,.16);background:#efe3d1}
+html[data-theme="light"] .game-stats{border-top-color:rgba(26,20,16,.14)}
+html[data-theme="light"] .game-name{background:linear-gradient(176deg,#8a4416,#b0601f 58%,#3a2a1c 100%);
+  -webkit-background-clip:text;background-clip:text;filter:none}
+@media (max-width:820px){
+  .game-art{aspect-ratio:16/10}
+  .game-art img{object-position:50% 32%}
+  .game-body{grid-template-columns:1fr;grid-template-areas:"copy" "shots" "foot";gap:16px}
+  .game-shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:2px 2px 8px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .game-shots::-webkit-scrollbar{display:none}
+  .game-shot{flex:0 0 84%;scroll-snap-align:start}
+  .game-shot img{aspect-ratio:16/9}
+  .game-cta{justify-items:stretch}
+  .game-cta .btn.play{width:100%;justify-content:center}
+  .game-cta .row-note{text-align:center;max-width:none}
+}
+@media (max-width:420px){
+  .game-icon{width:56px;height:56px;margin-top:-16px}
+  .game-name{font-size:25px}
+}
+@media (prefers-reduced-motion:reduce){
+  .game-art img,.game-shot img{transition:none}
+}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"MYTHORA","url":"https://play.google.com/store/apps/details?id=com.zaheer.mythora","image":"https://zahirsiddiqui.pages.dev/assets/mythora-key.webp","applicationCategory":"GameApplication","operatingSystem":"Android","author":{"@type":"Person","name":"Mohammed Zahir Siddiqui"},"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+</script>
 </head>
 <body>
 <div class="page">
 <header class="nav">
   <a class="brand" href="#top"><span class="brandmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="40" height="40" fill="none" aria-hidden="true"><defs><linearGradient id="zsG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset=".52" stop-color="#e99854"/><stop offset="1" stop-color="#8a5bd6"/></linearGradient></defs><rect x="22" y="22" width="212" height="212" rx="64" stroke="url(#zsG)" stroke-width="11"/><path d="M92 90h72l-72 76h72" stroke="url(#zsG)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><circle cx="190" cy="72" r="13" fill="#ffd9a8"/></svg>
 </span><svg class="wordmark " viewBox="0 0 270 58" height="58" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><g transform="translate(0 48)"><path d="M26.85 -31.89V-31.53L7.17 -1.07L6.52 -1.76H23.03L27.16 -8.72L27.97 -8.57L26.40 1.16H26.02L23.15 0.00H2.35V-0.35L21.98 -30.85L23.86 -30.14H6.72L2.24 -22.86L1.50 -23.04L3.27 -33.30H3.65L6.70 -31.89Z M43.32 -13.96 43.63 -12.68Q40.64 -11.86 38.76 -11.07Q36.89 -10.29 35.88 -9.49Q34.86 -8.70 34.48 -7.81Q34.09 -6.93 34.09 -5.86Q34.09 -4.08 35.14 -3.17Q36.18 -2.25 37.68 -2.25Q38.89 -2.25 39.84 -2.78Q40.78 -3.32 41.34 -4.27Q41.89 -5.22 41.89 -6.47V-15.93Q41.89 -17.96 40.88 -19.06Q39.86 -20.17 37.70 -20.17Q36.78 -20.17 35.76 -19.98Q34.73 -19.78 33.99 -19.41L35.19 -20.39Q35.12 -19.64 34.98 -18.86Q34.84 -18.08 34.65 -17.45Q34.45 -16.83 34.17 -16.50Q33.84 -16.12 33.26 -15.93Q32.68 -15.73 32.08 -15.73Q31.30 -15.73 30.85 -16.07Q30.39 -16.40 30.39 -17.01Q30.39 -17.86 31.21 -18.73Q32.02 -19.61 33.34 -20.35Q34.66 -21.10 36.22 -21.55Q37.78 -22.01 39.29 -22.01Q41.60 -22.01 43.01 -21.32Q44.42 -20.63 45.06 -19.35Q45.70 -18.07 45.70 -16.29V-4.16Q45.70 -3.42 45.92 -2.95Q46.15 -2.49 46.57 -2.26Q46.99 -2.04 47.56 -2.04Q48.22 -2.04 48.92 -2.27Q49.61 -2.50 50.32 -2.97V-2.14Q48.98 -0.59 47.80 -0.07Q46.61 0.44 45.47 0.44Q44.23 0.44 43.44 -0.12Q42.66 -0.67 42.28 -1.72Q41.91 -2.76 41.88 -4.20L41.98 -4.31Q41.63 -2.93 40.78 -1.85Q39.94 -0.77 38.75 -0.16Q37.55 0.46 36.16 0.46Q33.57 0.46 31.86 -0.95Q30.15 -2.35 30.15 -5.02Q30.15 -6.43 30.67 -7.54Q31.19 -8.65 32.59 -9.65Q33.99 -10.64 36.59 -11.68Q39.18 -12.71 43.32 -13.96Z M63.71 -0.73 67.14 -1.62V-14.53Q67.14 -15.92 66.61 -16.90Q66.07 -17.87 65.00 -18.38Q63.93 -18.89 62.30 -18.89Q60.49 -18.89 58.89 -18.30Q57.29 -17.72 56.44 -16.99L55.85 -17.60Q57.37 -18.92 58.58 -19.80Q59.79 -20.68 60.83 -21.18Q61.87 -21.68 62.88 -21.90Q63.89 -22.11 65.01 -22.11Q68.11 -22.11 69.53 -20.31Q70.95 -18.52 70.95 -14.63V-1.62L74.36 -0.73V0.00H63.71ZM60.26 0.00H49.64V-0.73L53.02 -1.62V-29.17Q52.73 -29.42 52.21 -29.72Q51.70 -30.02 50.99 -30.38Q50.27 -30.74 49.38 -31.13V-31.56L56.68 -33.41H56.95L56.84 -24.20V-1.62L60.26 -0.73Z M80.01 -27.41Q78.67 -27.41 77.86 -28.31Q77.06 -29.20 77.06 -30.39Q77.06 -31.57 77.86 -32.42Q78.67 -33.26 80.01 -33.26Q81.34 -33.26 82.13 -32.42Q82.91 -31.57 82.91 -30.39Q82.91 -29.20 82.13 -28.31Q81.34 -27.41 80.01 -27.41ZM82.28 -22.24 82.21 -18.12V-1.62L85.63 -0.73V0.00H75.01V-0.73L78.40 -1.62V-17.81Q78.15 -18.02 77.63 -18.35Q77.10 -18.68 76.44 -19.05Q75.77 -19.42 75.06 -19.74V-20.30L82.03 -22.24Z M100.60 -22.01Q101.69 -22.01 102.25 -21.44Q102.82 -20.88 102.82 -19.92Q102.82 -18.79 102.11 -18.10Q101.40 -17.41 100.24 -17.41Q99.73 -17.41 99.22 -17.57Q98.71 -17.73 98.14 -17.88Q97.57 -18.03 96.88 -18.03Q96.28 -18.03 95.66 -17.84Q95.04 -17.64 94.44 -17.29Q93.85 -16.94 93.30 -16.47L93.06 -17.38Q94.61 -18.81 95.77 -19.71Q96.93 -20.62 97.80 -21.12Q98.67 -21.62 99.35 -21.81Q100.02 -22.01 100.60 -22.01ZM93.66 -17.89V-1.62L97.32 -0.73V0.00H86.46V-0.73L89.84 -1.62V-17.67Q89.54 -17.92 89.09 -18.19Q88.64 -18.45 87.99 -18.79Q87.35 -19.12 86.50 -19.53V-20.02L93.26 -22.24H93.54Z M132.31 -30.40 129.19 -31.17 131.81 -33.18H132.20L133.59 -22.79L132.82 -22.65L128.75 -29.95L129.79 -28.62Q128.48 -29.67 126.95 -30.26Q125.41 -30.86 123.68 -30.86Q120.69 -30.86 119.16 -29.44Q117.64 -28.02 117.64 -25.67Q117.64 -24.09 118.30 -23.02Q118.96 -21.94 120.11 -21.21Q121.25 -20.47 122.71 -19.92Q124.17 -19.37 125.75 -18.80Q127.34 -18.24 128.91 -17.54Q130.47 -16.84 131.76 -15.80Q133.05 -14.76 133.83 -13.18Q134.61 -11.60 134.61 -9.26Q134.61 -6.27 133.11 -4.09Q131.61 -1.91 129.05 -0.72Q126.48 0.47 123.25 0.47Q120.97 0.47 119.20 0.15Q117.43 -0.17 115.53 -0.96L113.54 -9.32H114.53L120.17 -0.69L116.51 -3.10Q118.36 -2.05 119.83 -1.50Q121.31 -0.96 122.98 -0.96Q125.62 -0.96 127.49 -1.72Q129.37 -2.47 130.37 -3.95Q131.37 -5.43 131.37 -7.59Q131.37 -9.51 130.56 -10.77Q129.74 -12.03 128.40 -12.86Q127.06 -13.69 125.46 -14.29Q123.87 -14.89 122.30 -15.49Q120.74 -16.09 119.36 -16.77Q117.98 -17.46 116.93 -18.39Q115.88 -19.32 115.28 -20.64Q114.68 -21.96 114.68 -23.81Q114.68 -26.45 115.91 -28.36Q117.14 -30.27 119.41 -31.32Q121.68 -32.37 124.76 -32.37Q126.88 -32.37 128.68 -31.89Q130.47 -31.42 132.31 -30.40Z M142.01 -27.41Q140.68 -27.41 139.87 -28.31Q139.06 -29.20 139.06 -30.39Q139.06 -31.57 139.87 -32.42Q140.68 -33.26 142.01 -33.26Q143.35 -33.26 144.13 -32.42Q144.92 -31.57 144.92 -30.39Q144.92 -29.20 144.13 -28.31Q143.35 -27.41 142.01 -27.41ZM144.29 -22.24 144.22 -18.12V-1.62L147.64 -0.73V0.00H137.02V-0.73L140.41 -1.62V-17.81Q140.16 -18.02 139.63 -18.35Q139.11 -18.68 138.45 -19.05Q137.78 -19.42 137.07 -19.74V-20.30L144.04 -22.24Z M165.61 -15.79Q165.61 -17.88 164.10 -19.25Q162.58 -20.62 160.06 -20.62Q157.90 -20.62 156.39 -19.50Q154.87 -18.39 154.09 -16.29Q153.31 -14.20 153.31 -11.23Q153.31 -8.30 154.12 -6.33Q154.93 -4.35 156.46 -3.36Q157.99 -2.37 160.18 -2.37Q162.04 -2.37 163.69 -2.99Q165.33 -3.60 166.87 -5.03L167.05 -4.00Q165.50 -2.68 164.31 -1.81Q163.11 -0.94 162.12 -0.44Q161.12 0.05 160.24 0.26Q159.35 0.46 158.46 0.46Q155.52 0.46 153.42 -0.83Q151.32 -2.11 150.21 -4.41Q149.10 -6.72 149.10 -9.74Q149.10 -12.66 149.99 -14.95Q150.88 -17.24 152.48 -18.84Q154.07 -20.43 156.20 -21.27Q158.33 -22.11 160.80 -22.11Q162.04 -22.11 163.26 -21.92Q164.49 -21.73 165.72 -21.33Q166.94 -20.93 168.14 -20.29L165.61 -19.32V-29.48Q165.33 -29.71 164.79 -30.01Q164.24 -30.30 163.58 -30.62Q162.91 -30.94 162.25 -31.23V-31.64L169.44 -33.41H169.69L169.42 -29.77V-2.75Q169.63 -2.60 170.03 -2.40Q170.44 -2.20 170.92 -1.98Q171.41 -1.77 171.88 -1.59Q172.35 -1.41 172.72 -1.32V-0.72L166.04 0.49H165.76L165.61 -2.87Z M190.54 -15.79Q190.54 -17.88 189.03 -19.25Q187.52 -20.62 184.99 -20.62Q182.84 -20.62 181.32 -19.50Q179.81 -18.39 179.02 -16.29Q178.24 -14.20 178.24 -11.23Q178.24 -8.30 179.05 -6.33Q179.86 -4.35 181.39 -3.36Q182.92 -2.37 185.11 -2.37Q186.97 -2.37 188.62 -2.99Q190.26 -3.60 191.81 -5.03L191.98 -4.00Q190.44 -2.68 189.24 -1.81Q188.04 -0.94 187.05 -0.44Q186.05 0.05 185.17 0.26Q184.28 0.46 183.40 0.46Q180.45 0.46 178.35 -0.83Q176.26 -2.11 175.14 -4.41Q174.03 -6.72 174.03 -9.74Q174.03 -12.66 174.92 -14.95Q175.81 -17.24 177.41 -18.84Q179.01 -20.43 181.13 -21.27Q183.26 -22.11 185.73 -22.11Q186.97 -22.11 188.19 -21.92Q189.42 -21.73 190.65 -21.33Q191.88 -20.93 193.07 -20.29L190.54 -19.32V-29.48Q190.26 -29.71 189.72 -30.01Q189.18 -30.30 188.51 -30.62Q187.85 -30.94 187.18 -31.23V-31.64L194.37 -33.41H194.62L194.35 -29.77V-2.75Q194.56 -2.60 194.96 -2.40Q195.37 -2.20 195.85 -1.98Q196.34 -1.77 196.81 -1.59Q197.29 -1.41 197.65 -1.32V-0.72L190.98 0.49H190.70L190.54 -2.87Z M203.38 -27.41Q202.04 -27.41 201.23 -28.31Q200.43 -29.20 200.43 -30.39Q200.43 -31.57 201.23 -32.42Q202.04 -33.26 203.38 -33.26Q204.72 -33.26 205.50 -32.42Q206.28 -31.57 206.28 -30.39Q206.28 -29.20 205.50 -28.31Q204.72 -27.41 203.38 -27.41ZM205.65 -22.24 205.59 -18.12V-1.62L209.01 -0.73V0.00H198.39V-0.73L201.77 -1.62V-17.81Q201.52 -18.02 201.00 -18.35Q200.48 -18.68 199.81 -19.05Q199.14 -19.42 198.43 -19.74V-20.30L205.40 -22.24Z M214.67 -11.23Q214.67 -8.30 215.48 -6.33Q216.29 -4.35 217.82 -3.36Q219.36 -2.37 221.54 -2.37Q223.54 -2.37 225.22 -2.96Q226.91 -3.56 228.35 -4.92L228.53 -3.89Q227.18 -2.68 225.99 -1.85Q224.80 -1.01 223.74 -0.51Q222.69 -0.00 221.71 0.23Q220.74 0.46 219.83 0.46Q216.88 0.46 214.79 -0.83Q212.69 -2.11 211.57 -4.41Q210.46 -6.72 210.46 -9.74Q210.46 -13.56 211.98 -16.34Q213.50 -19.11 216.18 -20.61Q218.85 -22.11 222.29 -22.11Q223.47 -22.11 224.67 -21.92Q225.86 -21.73 227.09 -21.33Q228.31 -20.93 229.50 -20.29L226.87 -20.00L230.96 -22.06L231.50 -21.83L230.78 -16.98V9.33L234.17 10.22V10.95H223.15V10.22L226.97 9.33V-15.79Q226.97 -17.87 225.40 -19.24Q223.83 -20.62 221.31 -20.62Q219.21 -20.62 217.72 -19.50Q216.24 -18.39 215.45 -16.29Q214.67 -14.20 214.67 -11.23Z M240.82 -6.88Q240.82 -5.40 241.28 -4.48Q241.74 -3.55 242.76 -3.11Q243.78 -2.67 245.48 -2.67Q247.17 -2.67 248.71 -3.24Q250.26 -3.81 251.08 -4.60L251.70 -3.92Q250.20 -2.63 249.04 -1.78Q247.88 -0.93 246.89 -0.43Q245.90 0.06 244.94 0.26Q243.98 0.46 242.89 0.46Q239.83 0.46 238.42 -1.33Q237.00 -3.12 237.00 -6.84V-19.60L233.31 -20.64V-21.54L241.03 -21.91L240.82 -19.62ZM250.55 0.49 250.38 -3.79V-19.60L246.68 -20.64V-21.54L254.43 -21.91L254.20 -19.62V-2.75Q254.41 -2.60 254.81 -2.40Q255.22 -2.20 255.70 -1.98Q256.19 -1.77 256.66 -1.59Q257.14 -1.41 257.50 -1.32V-0.72L250.83 0.49Z M263.32 -27.41Q261.98 -27.41 261.17 -28.31Q260.37 -29.20 260.37 -30.39Q260.37 -31.57 261.17 -32.42Q261.98 -33.26 263.32 -33.26Q264.65 -33.26 265.44 -32.42Q266.22 -31.57 266.22 -30.39Q266.22 -29.20 265.44 -28.31Q264.65 -27.41 263.32 -27.41ZM265.59 -22.24 265.52 -18.12V-1.62L268.94 -0.73V0.00H258.32V-0.73L261.71 -1.62V-17.81Q261.46 -18.02 260.94 -18.35Q260.41 -18.68 259.75 -19.05Q259.08 -19.42 258.37 -19.74V-20.30L265.34 -22.24Z" fill="currentColor"/></g></svg></a>
-  <nav><a href="#free">Free build</a><a href="#apps">Price</a><a href="#about">About</a></nav>
+  <nav><a href="#free">Free build</a><a href="#apps">Price</a><a href="#games">Games</a><a href="#about">About</a></nav>
   <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
     <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
     <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.6"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.7v2.1M12 19.2v2.1M2.7 12h2.1M19.2 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5L17 7M7 17l-1.5 1.5"/></g></svg>
@@ -1311,6 +1407,65 @@ html[data-theme="light"] .apps .app.free{background:linear-gradient(158deg,#fff,
       </div>
     </article>
   <p class="tiny">Sukhvaan is ₹499, paid by UPI to zs215277@oksbi. The free build needs no payment at all.</p>
+</section>
+
+<div class="marquee m3 games-band" aria-hidden="true">
+  <div class="track"><span>MYTHORA <i>&#10022;</i> 290 levels <i>&#10022;</i> Free on Google Play <i>&#10022;</i> </span><span>MYTHORA <i>&#10022;</i> 290 levels <i>&#10022;</i> Free on Google Play <i>&#10022;</i> </span></div>
+</div>
+
+<section class="games" id="games">
+  <header>
+    <p class="kicker">My games</p>
+    <h2>One is already on Google Play.</h2>
+    <p class="sub">MYTHORA is out and free to install. Twenty heroes, 290 levels, zombies and demon bosses, played with two thumbs.</p>
+  </header>
+
+  <article class="game">
+    <div class="game-art">
+      <img src="assets/mythora-key.webp" alt="MYTHORA key art: the hero with a lightning sword, ringed by the bosses he fights" width="1080" height="400" loading="lazy" decoding="async">
+      <p class="game-badge"><i></i>Live on Google Play</p>
+    </div>
+
+    <div class="game-head">
+      <img class="game-icon" src="assets/mythora-icon.webp" alt="MYTHORA app icon: a hooded swordsman in violet light" width="512" height="512" loading="lazy" decoding="async">
+      <div class="game-titles">
+        <h3 class="game-name">MYTHORA</h3>
+        <p class="game-kind">Action &middot; Adventure &middot; Platformer</p>
+      </div>
+    </div>
+
+    <div class="game-body">
+      <div class="game-copy">
+        <p class="game-line">A side-scrolling action platformer: <b>290 levels</b> of sword work through ruined cities, neon streets and frozen keeps, with <b>twenty heroes</b> to pick from and a demon waiting at the top of each one.</p>
+      </div>
+
+      <div class="game-foot">
+        <ul class="game-stats">
+          <li><b>290</b><span>Levels</span></li>
+          <li><b>20</b><span>Heroes</span></li>
+          <li><b>Free</b><span>To install</span></li>
+        </ul>
+        <div class="game-cta">
+          <a class="btn play" href="https://play.google.com/store/apps/details?id=com.zaheer.mythora" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.3c-.5 0-.9.4-.9.9v15.6c0 .5.4.9.9.9.2 0 .3 0 .5-.1l11.4-7.4c.5-.3.6-.9.3-1.3-.1-.1-.2-.2-.3-.3L7.5 3.4c-.2-.1-.3-.1-.5-.1Z" fill="currentColor"/></svg>
+            Get MYTHORA on Google Play
+          </a>
+          <span class="row-note">Free. Opens the Play Store listing, so updates come from Google.</span>
+        </div>
+      </div>
+
+      <div class="game-shots">
+        <figure class="game-shot">
+          <img src="assets/mythora-boss.webp" alt="MYTHORA gameplay: the hero facing an elite winged demon in the destroyed city" width="1080" height="608" loading="lazy" decoding="async">
+          <figcaption>Lv 10 &middot; Destroyed City</figcaption>
+        </figure>
+        <figure class="game-shot">
+          <img src="assets/mythora-city.webp" alt="MYTHORA gameplay: a neon modern city level with a rot ogre" width="1024" height="500" loading="lazy" decoding="async">
+          <figcaption>Lv 9 &middot; Modern City</figcaption>
+        </figure>
+      </div>
+    </div>
+  </article>
 </section>
 
 <section class="faq">
@@ -1573,7 +1728,8 @@ document.title = SITE.name + ' \u2014 AI developer, Mumbai';
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var sels = ['.specs div', '.apps header', '.apps .app', '.faq header', '.faq details',
               '.about-copy', '.about-shot', '.handset-copy', '.handset-stage',
-              '.legal-page h3', '.contact-list > div', '.foot-links'];
+              '.legal-page h3', '.contact-list > div', '.foot-links',
+              '.games header', '.games .game', '.game-shot'];
   var els = [];
   sels.forEach(function (sel) { [].push.apply(els, document.querySelectorAll(sel)); });
   els.forEach(function (el, i) { el.classList.add('rv'); el.style.setProperty('--rv-delay', (i % 6) * 60 + 'ms'); });
