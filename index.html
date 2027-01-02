@@ -1124,6 +1124,10 @@ html[data-theme="light"] .apps .app.free{background:linear-gradient(158deg,#fff,
   font-size:14px;font-weight:600;box-shadow:0 18px 36px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.4)}
 .btn.play svg{width:15px;height:15px;flex:none}
 .btn.play:hover{filter:brightness(1.05)}
+.game-legal{font-size:12.5px;letter-spacing:.02em;color:var(--muted);
+  border-bottom:1px solid rgba(233,152,84,.4);padding-bottom:1px;transition:color .25s,border-color .25s}
+.game-legal:hover{color:var(--accent);border-bottom-color:var(--accent)}
+html[data-theme="light"] .game-legal{color:#5b4a3d;border-bottom-color:rgba(176,96,31,.4)}
 html[data-theme="light"] .game{background:linear-gradient(180deg,#fffdf8,#f6e9d6);border-color:rgba(26,20,16,.18);
   box-shadow:0 16px 34px -26px rgba(74,45,20,.55),0 1px 0 rgba(255,255,255,.95) inset}
 html[data-theme="light"] .game:hover{border-color:rgba(176,96,31,.32)}
@@ -1451,6 +1455,7 @@ html[data-theme="light"] .game-name{background:none;color:#1a1410;filter:none;
             Get MYTHORA on Google Play
           </a>
           <span class="row-note">Free. Opens the Play Store listing, so updates come from Google.</span>
+          <a class="game-legal" href="/privacy">Privacy Policy</a>
         </div>
       </div>
 
@@ -1592,6 +1597,7 @@ html[data-theme="light"] .game-name{background:none;color:#1a1410;filter:none;
     <a href="#terms">Terms and Conditions</a>
     <a href="#refunds">Refund and Cancellation</a>
     <a href="#contact">Contact</a>
+    <a href="/privacy">MYTHORA Privacy Policy</a>
   </div>
   <span class="footmark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="40" height="40" fill="none">
   <defs>
